@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koulfi (Kulfi) – BDRV Recipes</title>
+<style>
+:root{--navy:#263746;--navy2:#2f4456;--gold:#D4B860;--cream:#F6F2E7;--char:#3F4143;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--cream);font-family:Aptos,"Segoe UI",Calibri,Arial,sans-serif;font-size:19px;line-height:1.6}
+a{color:var(--gold)}
+.wrap{max-width:900px;margin:0 auto;padding:20px 18px 60px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.btn{display:inline-block;background:var(--gold);color:var(--navy);border:none;border-radius:8px;padding:10px 18px;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+h1{color:var(--gold);font-size:2.1em;line-height:1.2;margin:.2em 0 .1em}
+.subtitle{font-style:italic;font-size:1.25em;margin:0 0 .6em;color:var(--cream)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;border-top:2px solid var(--gold);border-bottom:1px solid var(--char);padding:10px 0;margin-bottom:18px;font-size:.95em}
+.meta b{color:var(--gold)}
+.intro{background:var(--navy2);border-left:5px solid var(--gold);padding:12px 16px;border-radius:6px;margin-bottom:22px}
+.cols{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;gap:28px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+h2{color:var(--gold);font-size:1.35em;border-bottom:1px solid var(--char);padding-bottom:4px;margin:0 0 10px}
+h3{color:var(--gold);font-size:1.05em;margin:16px 0 6px}
+ul.ing{list-style:none;padding:0;margin:0}
+ul.ing li{padding:7px 0 7px 26px;border-bottom:1px dotted #55606b;position:relative}
+ul.ing li:before{content:"\2022";color:var(--gold);position:absolute;left:6px;font-size:1.2em;line-height:1.3}
+ol.method{padding-left:1.4em;margin:0}
+ol.method li{margin-bottom:12px;padding-left:4px}
+ol.method li::marker{color:var(--gold);font-weight:700}
+.notes{margin-top:26px;background:var(--navy2);border:1px solid var(--char);border-radius:8px;padding:12px 18px}
+.notes h2{border:none;margin-bottom:4px}
+.foot{margin-top:34px;font-size:.85em;color:#c9c3b3;border-top:1px solid var(--char);padding-top:10px}
+/* index */
+.search{width:100%;font-size:19px;padding:12px 14px;border-radius:8px;border:2px solid var(--gold);background:var(--cream);color:var(--navy);margin:6px 0 20px;font-family:inherit}
+details.cat{background:var(--navy2);border:1px solid var(--char);border-radius:10px;margin-bottom:14px}
+details.cat summary{cursor:pointer;padding:14px 18px;font-size:1.25em;font-weight:700;color:var(--gold);list-style:none}
+details.cat summary::-webkit-details-marker{display:none}
+details.cat summary:after{content:"\25BC";float:right;font-size:.7em;margin-top:6px;transition:transform .2s}
+details.cat[open] summary:after{transform:rotate(180deg)}
+.count{color:var(--cream);font-weight:400;font-size:.75em;margin-left:6px}
+ul.list{list-style:none;margin:0;padding:0 10px 10px}
+ul.list li a{display:block;padding:11px 12px;border-top:1px solid var(--char);text-decoration:none;color:var(--cream)}
+ul.list li a:hover,ul.list li a:focus{background:var(--navy)}
+ul.list li a b{color:var(--gold);font-weight:700}
+ul.list li a span{font-style:italic;font-size:.9em;margin-left:6px}
+.lead{font-size:1.05em}
+@media print{
+  body{background:#fff;color:#000;font-size:12pt}
+  .topbar,.noprint{display:none!important}
+  h1,h2,h3,.meta b{color:#000}
+  .subtitle{color:#222}
+  .intro,.notes{background:#fff;border-color:#999;color:#000}
+  ul.ing li{border-bottom:1px dotted #bbb}
+  ul.ing li:before,ol.method li::marker{color:#000}
+  .cols{grid-template-columns:1fr 1.5fr}
+  .foot{color:#444}
+  a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <a class="btn ghost" href="index.html">&larr; All recipes</a>
+  <button class="btn" onclick="window.print()">&#128424; Print this recipe</button>
+</div>
+<h1>Koulfi (Kulfi)</h1>
+<p class='subtitle'>Indian frozen dessert</p>
+<div class="meta"><span><b>Section:</b> Indian Sweets & Desserts</span><span><b>Yield:</b> Serves 8</span></div>
+<div class='intro'>Kulfi is colder and denser than bought ice cream: it has no gelatine and isn't whipped, so it freezes quite solid, with little bits of cream and nuts all through it. Eat it before it melts!</div>
+<div class="cols">
+  <section><h2>Ingredients</h2><ul class='ing'><li>2 litres (68 fl oz / 8 cups) milk</li><li>2 tablespoons arrowroot or cornflour (cornstarch)</li><li>165 g (6 oz / ¾ cup) sugar</li><li>250 ml (8½ fl oz / 1 cup) thick (double/heavy) cream</li><li>A few drops of kewra essence or rosewater, to flavour</li><li>2 tablespoons blanched almonds, finely chopped</li><li>2 tablespoons blanched pistachio nuts, finely chopped</li></ul></section>
+  <section><h2>Method</h2><ol class='method'><li>Mix the arrowroot with a little of the milk to a smooth paste.</li><li>Bring 1.5 litres (6 cups) of the milk to the boil in a saucepan, stirring with a wooden spoon, for 10 minutes. Take off the heat and stir in the arrowroot paste.</li><li>Return to low heat, stirring all the time, until it boils and thickens. Add the sugar and stir until dissolved. Leave to cool, stirring now and then so no skin forms.</li><li>Meanwhile, boil the rest of the milk in a large heavy frying pan, stirring constantly, until it is as thick as batter. Let it cool.</li><li>Stir the thick milk into the custard, then add the cream. (Cream skimmed from boiled milk is best – Middle Eastern shops sell it as <i>ashtar</i>.)</li><li>Flavour with kewra essence a drop or two at a time – don't overdo it. Stir in the nuts.</li><li>Pour into freezer trays and freeze until firm, stirring once or twice while freezing to keep the nuts and cream spread evenly.</li><li>To serve, cut into 6 cm (2½ in) squares.</li></ol></section>
+</div>
+<div class='notes'><h2>Notes &amp; tips</h2><ul><li>The book suggests topping each square with a spoonful of rose syrup and some diced agar-agar jelly.</li></ul></div>
+<div class="foot">Source: The Complete Asian Cookbook – India & Pakistan (Charmaine Solomon)</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singara – BDRV Recipes</title>
+<style>
+:root{--navy:#263746;--navy2:#2f4456;--gold:#D4B860;--cream:#F6F2E7;--char:#3F4143;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--cream);font-family:Aptos,"Segoe UI",Calibri,Arial,sans-serif;font-size:19px;line-height:1.6}
+a{color:var(--gold)}
+.wrap{max-width:900px;margin:0 auto;padding:20px 18px 60px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.btn{display:inline-block;background:var(--gold);color:var(--navy);border:none;border-radius:8px;padding:10px 18px;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+h1{color:var(--gold);font-size:2.1em;line-height:1.2;margin:.2em 0 .1em}
+.subtitle{font-style:italic;font-size:1.25em;margin:0 0 .6em;color:var(--cream)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;border-top:2px solid var(--gold);border-bottom:1px solid var(--char);padding:10px 0;margin-bottom:18px;font-size:.95em}
+.meta b{color:var(--gold)}
+.intro{background:var(--navy2);border-left:5px solid var(--gold);padding:12px 16px;border-radius:6px;margin-bottom:22px}
+.cols{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;gap:28px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+h2{color:var(--gold);font-size:1.35em;border-bottom:1px solid var(--char);padding-bottom:4px;margin:0 0 10px}
+h3{color:var(--gold);font-size:1.05em;margin:16px 0 6px}
+ul.ing{list-style:none;padding:0;margin:0}
+ul.ing li{padding:7px 0 7px 26px;border-bottom:1px dotted #55606b;position:relative}
+ul.ing li:before{content:"\2022";color:var(--gold);position:absolute;left:6px;font-size:1.2em;line-height:1.3}
+ol.method{padding-left:1.4em;margin:0}
+ol.method li{margin-bottom:12px;padding-left:4px}
+ol.method li::marker{color:var(--gold);font-weight:700}
+.notes{margin-top:26px;background:var(--navy2);border:1px solid var(--char);border-radius:8px;padding:12px 18px}
+.notes h2{border:none;margin-bottom:4px}
+.foot{margin-top:34px;font-size:.85em;color:#c9c3b3;border-top:1px solid var(--char);padding-top:10px}
+/* index */
+.search{width:100%;font-size:19px;padding:12px 14px;border-radius:8px;border:2px solid var(--gold);background:var(--cream);color:var(--navy);margin:6px 0 20px;font-family:inherit}
+details.cat{background:var(--navy2);border:1px solid var(--char);border-radius:10px;margin-bottom:14px}
+details.cat summary{cursor:pointer;padding:14px 18px;font-size:1.25em;font-weight:700;color:var(--gold);list-style:none}
+details.cat summary::-webkit-details-marker{display:none}
+details.cat summary:after{content:"\25BC";float:right;font-size:.7em;margin-top:6px;transition:transform .2s}
+details.cat[open] summary:after{transform:rotate(180deg)}
+.count{color:var(--cream);font-weight:400;font-size:.75em;margin-left:6px}
+ul.list{list-style:none;margin:0;padding:0 10px 10px}
+ul.list li a{display:block;padding:11px 12px;border-top:1px solid var(--char);text-decoration:none;color:var(--cream)}
+ul.list li a:hover,ul.list li a:focus{background:var(--navy)}
+ul.list li a b{color:var(--gold);font-weight:700}
+ul.list li a span{font-style:italic;font-size:.9em;margin-left:6px}
+.lead{font-size:1.05em}
+@media print{
+  body{background:#fff;color:#000;font-size:12pt}
+  .topbar,.noprint{display:none!important}
+  h1,h2,h3,.meta b{color:#000}
+  .subtitle{color:#222}
+  .intro,.notes{background:#fff;border-color:#999;color:#000}
+  ul.ing li{border-bottom:1px dotted #bbb}
+  ul.ing li:before,ol.method li::marker{color:#000}
+  .cols{grid-template-columns:1fr 1.5fr}
+  .foot{color:#444}
+  a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <a class="btn ghost" href="index.html">&larr; All recipes</a>
+  <button class="btn" onclick="window.print()">&#128424; Print this recipe</button>
+</div>
+<h1>Singara</h1>
+<p class='subtitle'>Savoury potato pastries (fried)</p>
+<div class="meta"><span><b>Section:</b> Snacks</span><span><b>Yield:</b> Makes 32–36</span></div>
+<div class='intro'>A vegetarian cousin of the <a href='samoosa.html'>Samoosa</a>, with a spiced potato filling and the same pastry.</div>
+<div class="cols">
+  <section><h2>Ingredients</h2><h3>Potato filling</h3><ul class='ing'><li>2 large boiled potatoes, peeled and diced</li><li>½ teaspoon chilli powder</li><li>½ teaspoon panch phora (Bengali five-spice)</li><li>1 teaspoon ground cumin</li><li>1 teaspoon salt</li><li>2 tablespoons lemon juice</li></ul><h3>Pastry (same as for Samoosa)</h3><ul class='ing'><li>225 g (8 oz / 1½ cups) plain (all-purpose) flour</li><li>¾ teaspoon salt</li><li>1 tablespoon oil or ghee</li><li>About 125 ml (4 fl oz / ½ cup) lukewarm water</li></ul><h3>To cook</h3><ul class='ing'><li>Oil or ghee, for deep-frying</li></ul></section>
+  <section><h2>Method</h2><ol class='method'><li><b>Pastry:</b> Sift the flour and salt into a bowl. Add the oil and lukewarm water and mix well, adding a little more water if it is too dry. Knead for about 10 minutes until elastic, then cover with plastic wrap and set aside.</li><li><b>Filling:</b> Put the potato in a bowl with the chilli powder, panch phora, cumin, salt and lemon juice. Mix gently so the potato pieces don't break up.</li><li><b>Shaping:</b> Roll a small ball of pastry into a 10 cm (4 in) circle on a lightly floured surface and cut it in half.</li><li>Put a teaspoon of filling on each half-circle, brush the edges with a little water, fold over and press firmly to seal into a triangle. Repeat until the pastry and filling are used up.</li><li><b>Frying:</b> Heat the oil in a large heavy-based saucepan over medium heat. Fry a few at a time until golden brown, drain on paper towel and serve hot.</li></ol></section>
+</div>
+<div class='notes'><h2>Notes &amp; tips</h2><ul><li>Short cut: use spring roll wrappers instead of making pastry. Cut them into 6 cm (2½ in) strips, put a teaspoon of filling at one end and fold over and over into a triangle. Dab the end with water and press to seal. This works for Samoosa too.</li></ul></div>
+<div class="foot">Source: The Complete Asian Cookbook – India & Pakistan (Charmaine Solomon)</div>
+
+</div>
+</body>
+</html>

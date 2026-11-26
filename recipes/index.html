@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Village Recipe Collection – BDRV Recipes</title>
+<style>
+:root{--navy:#263746;--navy2:#2f4456;--gold:#D4B860;--cream:#F6F2E7;--char:#3F4143;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--cream);font-family:Aptos,"Segoe UI",Calibri,Arial,sans-serif;font-size:19px;line-height:1.6}
+a{color:var(--gold)}
+.wrap{max-width:900px;margin:0 auto;padding:20px 18px 60px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.btn{display:inline-block;background:var(--gold);color:var(--navy);border:none;border-radius:8px;padding:10px 18px;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+h1{color:var(--gold);font-size:2.1em;line-height:1.2;margin:.2em 0 .1em}
+.subtitle{font-style:italic;font-size:1.25em;margin:0 0 .6em;color:var(--cream)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;border-top:2px solid var(--gold);border-bottom:1px solid var(--char);padding:10px 0;margin-bottom:18px;font-size:.95em}
+.meta b{color:var(--gold)}
+.intro{background:var(--navy2);border-left:5px solid var(--gold);padding:12px 16px;border-radius:6px;margin-bottom:22px}
+.cols{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;gap:28px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+h2{color:var(--gold);font-size:1.35em;border-bottom:1px solid var(--char);padding-bottom:4px;margin:0 0 10px}
+h3{color:var(--gold);font-size:1.05em;margin:16px 0 6px}
+ul.ing{list-style:none;padding:0;margin:0}
+ul.ing li{padding:7px 0 7px 26px;border-bottom:1px dotted #55606b;position:relative}
+ul.ing li:before{content:"\2022";color:var(--gold);position:absolute;left:6px;font-size:1.2em;line-height:1.3}
+ol.method{padding-left:1.4em;margin:0}
+ol.method li{margin-bottom:12px;padding-left:4px}
+ol.method li::marker{color:var(--gold);font-weight:700}
+.notes{margin-top:26px;background:var(--navy2);border:1px solid var(--char);border-radius:8px;padding:12px 18px}
+.notes h2{border:none;margin-bottom:4px}
+.foot{margin-top:34px;font-size:.85em;color:#c9c3b3;border-top:1px solid var(--char);padding-top:10px}
+/* index */
+.search{width:100%;font-size:19px;padding:12px 14px;border-radius:8px;border:2px solid var(--gold);background:var(--cream);color:var(--navy);margin:6px 0 20px;font-family:inherit}
+details.cat{background:var(--navy2);border:1px solid var(--char);border-radius:10px;margin-bottom:14px}
+details.cat summary{cursor:pointer;padding:14px 18px;font-size:1.25em;font-weight:700;color:var(--gold);list-style:none}
+details.cat summary::-webkit-details-marker{display:none}
+details.cat summary:after{content:"\25BC";float:right;font-size:.7em;margin-top:6px;transition:transform .2s}
+details.cat[open] summary:after{transform:rotate(180deg)}
+.count{color:var(--cream);font-weight:400;font-size:.75em;margin-left:6px}
+ul.list{list-style:none;margin:0;padding:0 10px 10px}
+ul.list li a{display:block;padding:11px 12px;border-top:1px solid var(--char);text-decoration:none;color:var(--cream)}
+ul.list li a:hover,ul.list li a:focus{background:var(--navy)}
+ul.list li a b{color:var(--gold);font-weight:700}
+ul.list li a span{font-style:italic;font-size:.9em;margin-left:6px}
+.lead{font-size:1.05em}
+@media print{
+  body{background:#fff;color:#000;font-size:12pt}
+  .topbar,.noprint{display:none!important}
+  h1,h2,h3,.meta b{color:#000}
+  .subtitle{color:#222}
+  .intro,.notes{background:#fff;border-color:#999;color:#000}
+  ul.ing li{border-bottom:1px dotted #bbb}
+  ul.ing li:before,ol.method li::marker{color:#000}
+  .cols{grid-template-columns:1fr 1.5fr}
+  .foot{color:#444}
+  a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar noprint">
+  <a class="btn ghost" href="../community-life.html">&larr; Back to the Hub</a>
+</div>
+<h1>Village Recipe Collection</h1>
+<p class="lead">30 recipes, gathered from treasured cookbooks, clippings and handwritten family pages. Tap a recipe to open it – every recipe has its own <b>Print</b> button.</p>
+<input class="search noprint" type="search" id="q" placeholder="Search recipes, e.g. chicken, cake, dal…" aria-label="Search recipes">
+<details class='cat' open><summary>Curries & Main Dishes<span class='count'>(11)</span></summary><ul class='list'><li data-s="alu gosht kari meat and potato curry"><a href='alu-gosht-kari.html'><b>Alu Gosht Kari</b><span>– Meat and potato curry</span></a></li><li data-s="beef buffad "><a href='beef-buffad.html'><b>Beef Buffad</b></a></li><li data-s="bhuna murgh chicken dry curry"><a href='bhuna-murgh.html'><b>Bhuna Murgh</b><span>– Chicken dry curry</span></a></li><li data-s="chicken curry with vegetable pilau "><a href='chicken-curry-vegetable-pilau.html'><b>Chicken Curry with Vegetable Pilau</b></a></li><li data-s="dahi murgh chicken and yoghurt curry"><a href='dahi-murgh.html'><b>Dahi Murgh</b><span>– Chicken and yoghurt curry</span></a></li><li data-s="kaju murgh kari curried chicken with cashew nuts"><a href='kaju-murgh-kari.html'><b>Kaju Murgh Kari</b><span>– Curried chicken with cashew nuts</span></a></li><li data-s="kesar murgh saffron chicken"><a href='kesar-murgh.html'><b>Kesar Murgh</b><span>– Saffron chicken</span></a></li><li data-s="masala murgh grilled masala chicken"><a href='masala-murgh.html'><b>Masala Murgh</b><span>– Grilled masala chicken</span></a></li><li data-s="roghan josh lamb in spices and yoghurt"><a href='roghan-josh.html'><b>Roghan Josh</b><span>– Lamb in spices and yoghurt</span></a></li><li data-s="seafood chowder "><a href='seafood-chowder.html'><b>Seafood Chowder</b></a></li><li data-s="shikar vindaloo pork vindaloo"><a href='pork-vindaloo.html'><b>Shikar Vindaloo</b><span>– Pork vindaloo</span></a></li></ul></details><details class='cat' open><summary>Vegetables & Dal<span class='count'>(5)</span></summary><ul class='list'><li data-s="alu bhaji savoury fried potatoes"><a href='alu-bhaji.html'><b>Alu Bhaji</b><span>– Savoury fried potatoes</span></a></li><li data-s="dal lentil purée"><a href='dal.html'><b>Dal</b><span>– Lentil purée</span></a></li><li data-s="gobi bhaji spicy fried cauliflower"><a href='gobi-bhaji.html'><b>Gobi Bhaji</b><span>– Spicy fried cauliflower</span></a></li><li data-s="sabzi bhaji fried mixed vegetables"><a href='sabzi-bhaji.html'><b>Sabzi Bhaji</b><span>– Fried mixed vegetables</span></a></li><li data-s="taazi khumben alu mattar kari curried mushrooms, potatoes and peas"><a href='khumben-alu-mattar-kari.html'><b>Taazi Khumben Alu Mattar Kari</b><span>– Curried mushrooms, potatoes and peas</span></a></li></ul></details><details class='cat' open><summary>Snacks<span class='count'>(3)</span></summary><ul class='list'><li data-s="samoosa small savoury pastries (fried)"><a href='samoosa.html'><b>Samoosa</b><span>– Small savoury pastries (fried)</span></a></li><li data-s="samoosas (baked) a lighter, oven-baked version with filo"><a href='samoosas-baked.html'><b>Samoosas (Baked)</b><span>– A lighter, oven-baked version with filo</span></a></li><li data-s="singara savoury potato pastries (fried)"><a href='singara.html'><b>Singara</b><span>– Savoury potato pastries (fried)</span></a></li></ul></details><details class='cat' open><summary>Indian Sweets & Desserts<span class='count'>(5)</span></summary><ul class='list'><li data-s="firni rice blancmange"><a href='firni.html'><b>Firni</b><span>– Rice blancmange</span></a></li><li data-s="gulab jamun "><a href='gulab-jamun.html'><b>Gulab Jamun</b></a></li><li data-s="koulfi (kulfi) indian frozen dessert"><a href='koulfi.html'><b>Koulfi (Kulfi)</b><span>– Indian frozen dessert</span></a></li><li data-s="ras gula cream cheese balls in syrup"><a href='ras-gula.html'><b>Ras Gula</b><span>– Cream cheese balls in syrup</span></a></li><li data-s="ras malai fresh cream cheese balls in cream"><a href='ras-malai.html'><b>Ras Malai</b><span>– Fresh cream cheese balls in cream</span></a></li></ul></details><details class='cat' open><summary>Cakes, Puddings & Baking<span class='count'>(5)</span></summary><ul class='list'><li data-s="currant scones "><a href='currant-scones.html'><b>Currant Scones</b></a></li><li data-s="honey brown cake "><a href='honey-brown-cake.html'><b>Honey Brown Cake</b></a></li><li data-s="some kind of cake (but it&#x27;s ok) "><a href='some-kind-of-cake.html'><b>Some Kind of Cake (But It's OK)</b></a></li><li data-s="traditional christmas cake "><a href='christmas-cake.html'><b>Traditional Christmas Cake</b></a></li><li data-s="traditional christmas pudding "><a href='christmas-pudding.html'><b>Traditional Christmas Pudding</b></a></li></ul></details><details class='cat' open><summary>Drinks<span class='count'>(1)</span></summary><ul class='list'><li data-s="mango lassi "><a href='mango-lassi.html'><b>Mango Lassi</b></a></li></ul></details>
+<p id="none" style="display:none">No recipes match that search.</p>
+<script>
+var q=document.getElementById('q');
+q.addEventListener('input',function(){
+  var t=q.value.trim().toLowerCase(),any=false;
+  document.querySelectorAll('details.cat').forEach(function(d){
+    var shown=0;
+    d.querySelectorAll('li').forEach(function(li){
+      var ok=!t||li.getAttribute('data-s').indexOf(t)>-1;
+      li.style.display=ok?'':'none'; if(ok)shown++;
+    });
+    d.style.display=shown?'':'none'; if(t&&shown)d.open=true; if(shown)any=true;
+  });
+  document.getElementById('none').style.display=any?'none':'';
+});
+</script>
+
+</div>
+</body>
+</html>
