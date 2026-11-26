@@ -372,6 +372,25 @@
       color:var(--hub-cream);
     }
     .recipe-body li{ margin-bottom:5px; }
+    /* Link card to the full Village Recipe Collection (recipes/ folder) */
+    .recipe-collection-link{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      background:var(--hub-navy-panel);
+      border:2px solid var(--hub-gold);
+      border-radius:10px;
+      padding:16px 20px;
+      margin:20px 0;
+      text-decoration:none;
+      color:var(--hub-cream);
+      transition:background 0.2s;
+    }
+    .recipe-collection-link:hover{ background:var(--hub-navy-hover); }
+    .recipe-collection-link .rcl-icon{ font-size:2.2em; flex-shrink:0; }
+    .recipe-collection-link .rcl-title{ display:block; font-weight:700; color:var(--hub-gold); font-size:1.05em; }
+    .recipe-collection-link .rcl-text{ display:block; font-size:0.88em; }
+    .recipe-collection-link .rcl-go{ margin-left:auto; color:var(--hub-gold); font-weight:700; white-space:nowrap; }
     .recipe-contributor{
       font-size:0.82em;
       font-weight:700;
@@ -556,6 +575,16 @@
       Button not opening your email app?
       <a href="#" onclick="copyRecipeEmail(this); return false;" style="color:var(--hub-gold);text-decoration:underline;">Copy our email address instead</a>
     </div>
+
+    <!-- Link to the full Village Recipe Collection (pages live in the recipes/ folder) -->
+    <a class="recipe-collection-link" href="recipes/index.html">
+      <span class="rcl-icon">📖</span>
+      <span>
+        <span class="rcl-title">Village Recipe Collection</span>
+        <span class="rcl-text">30 recipes – curries, vegetables, Indian sweets, cakes and Christmas puddings – each on its own printable page.</span>
+      </span>
+      <span class="rcl-go">Open →</span>
+    </a>
 
     <!-- Add recipe cards here as contributions arrive. Example format:
     <div class="recipe-card">
