@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Village Financial Summary — Q1 FY2026/27</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --hub-navy:       #263746;
+  --hub-navy-panel: #2E4256;
+  --hub-navy-hover: #324A5F;
+  --hub-gold:       #D4B860;
+  --hub-cream:      #F6F2E7;
+  --hub-muted:      #B9AF9C;
+  --hub-charcoal:   #3F4143;
+  --hub-green:      #5fb87e;
+  --hub-red:        #e8998c;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--hub-navy);
+  color: var(--hub-cream);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* === HEADER === */
+.site-header {
+  background: var(--hub-navy);
+  border-bottom: 3px solid var(--hub-gold);
+  padding: 28px 24px 22px;
+}
+.header-inner {
+  max-width: 960px; margin: 0 auto;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+.header-text { flex: 1; min-width: 220px; }
+
+.header-eyebrow {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--hub-gold); opacity: 0.85; margin: 0 0 8px;
+}
+.site-header h1 {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: clamp(22px, 4vw, 32px); font-weight: 700;
+  margin: 0 0 8px; line-height: 1.2; color: var(--hub-cream);
+}
+.header-meta { font-size: 14px; color: var(--hub-muted); margin: 0; }
+
+/* === CONTENT === */
+.content {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+}
+
+/* === PRINT BUTTONS === */
+.btn-print {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: transparent;
+  border: 1.5px solid var(--hub-gold);
+  color: var(--hub-gold);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px; font-weight: 600;
+  padding: 8px 16px; border-radius: 5px;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+  letter-spacing: 0.03em;
+}
+.btn-print:hover { background: var(--hub-gold); color: var(--hub-navy); }
+
+.btn-print-all {
+  background: var(--hub-gold); color: var(--hub-navy);
+  border-color: var(--hub-gold);
+  font-size: 14px; padding: 10px 20px;
+}
+.btn-print-all:hover { background: #c8a84e; border-color: #c8a84e; color: var(--hub-navy); }
+
+.precinct-header {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; flex-wrap: wrap;
+  gap: 10px; margin-bottom: 14px;
+}
+.precinct-header h2.precinct {
+  margin: 0; flex: 1; min-width: 0;
+  border-bottom: none; padding-bottom: 0;
+}
+.precinct-title-wrap {
+  flex: 1; min-width: 0;
+  border-bottom: 2px solid var(--hub-charcoal);
+  padding-bottom: 10px;
+  margin-bottom: 0;
+}
+
+/* === INTRO CARD === */
+.intro-card {
+  background: var(--hub-navy-panel);
+  border: 1px solid var(--hub-charcoal);
+  border-left: 4px solid var(--hub-gold);
+  border-radius: 6px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+}
+.intro-card p { margin: 0 0 10px; color: var(--hub-cream); font-size: 15px; opacity: 0.92; }
+.intro-card p:last-child { margin-bottom: 0; }
+
+/* === PRECINCT BLOCKS === */
+.section-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--hub-muted); margin: 0 0 4px;
+}
+
+h2.precinct {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: clamp(18px, 3vw, 23px); font-weight: 700;
+  color: var(--hub-gold); margin: 0 0 14px;
+  border-bottom: 2px solid var(--hub-charcoal); padding-bottom: 10px;
+}
+
+.precinct-block {
+  background: var(--hub-navy-panel);
+  border: 1px solid var(--hub-charcoal);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 28px;
+}
+
+.precinct-desc {
+  font-size: 14px; color: var(--hub-muted);
+  margin: 0 0 22px; font-style: italic;
+}
+
+/* === STAT GRID === */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.stat-tile {
+  background: var(--hub-navy);
+  border: 1px solid var(--hub-charcoal);
+  border-radius: 6px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.stat-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--hub-muted); margin: 0 0 5px;
+}
+.stat-val {
+  font-size: 20px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--hub-cream); margin: 0; line-height: 1.2;
+}
+.stat-val.positive { color: var(--hub-green); }
+.stat-val.negative { color: var(--hub-red); }
+.stat-note { font-size: 11px; color: var(--hub-muted); margin: 4px 0 0; }
+
+/* === INCOME / EXPENSE TABLE === */
+.ie-table-wrap { overflow-x: auto; margin-bottom: 18px; }
+.ie-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 0; }
+.ie-table th {
+  background: var(--hub-charcoal);
+  color: var(--hub-gold);
+  text-align: left; padding: 9px 14px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.07em; text-transform: uppercase;
+}
+.ie-table th:last-child { text-align: right; }
+.ie-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--hub-charcoal);
+  color: var(--hub-cream); opacity: 0.9;
+}
+.ie-table td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600; opacity: 1;
+}
+.ie-table tr.total-row td {
+  font-weight: 700; opacity: 1;
+  background: var(--hub-navy);
+  border-top: 2px solid var(--hub-gold);
+  color: var(--hub-cream);
+}
+.ie-table tr.section-head td {
+  font-weight: 600; color: var(--hub-gold);
+  background: rgba(212,184,96,0.08);
+  font-size: 11px; letter-spacing: 0.06em;
+  text-transform: uppercase; opacity: 1;
+}
+
+/* === KEY POINTS === */
+.key-points { margin: 0; padding: 0; list-style: none; }
+.key-points li {
+  display: flex; gap: 12px; font-size: 14px;
+  color: var(--hub-cream); opacity: 0.88;
+  padding: 8px 0; border-top: 1px solid var(--hub-charcoal);
+  align-items: flex-start;
+}
+.key-points li:first-child { border-top: none; }
+.kp-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* === FOOTER === */
+.page-footer {
+  border-top: 1px solid var(--hub-charcoal);
+  padding-top: 20px; margin-top: 8px;
+  font-size: 12px; color: var(--hub-muted);
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 520px) {
+  .content { padding: 20px 16px 40px; }
+  .precinct-block { padding: 18px 14px; }
+  .stat-val { font-size: 18px; }
+  .header-inner { flex-direction: column; align-items: flex-start; }
+}
+
+/* The mini section header shown only in single-print mode — hidden on screen */
+.print-section-header { display: none; }
+
+/* === MRF BLOCK === */
+.mrf-block {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--hub-charcoal);
+}
+.mrf-heading {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 15px; font-weight: 700;
+  color: var(--hub-gold); margin: 0 0 6px;
+}
+.mrf-desc {
+  font-size: 13px; color: var(--hub-muted);
+  font-style: italic; margin: 0 0 12px;
+}
+.mrf-note {
+  font-size: 13px; color: var(--hub-red);
+  margin: 10px 0 0; font-style: italic;
+}
+td.positive-text { color: var(--hub-green) !important; font-weight: 700; }
+td.negative-text { color: var(--hub-red) !important; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-text">
+      <p class="header-eyebrow">Bridgeman Downs Retirement Village</p>
+      <h1>Financial Summary — Q1 FY2027</h1>
+      <p class="header-meta">July – September 2026 &nbsp;·&nbsp; Prepared for residents by the Residents' Committee</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-print btn-print-all" onclick="printAll()">
+        🖨️ Print / Save Full Report
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="content">
+
+  <div class="intro-card">
+    <p>This summary covers the first quarter of the 2026–27 financial year (1 July – 30 September 2026). Aveo provides five separate financial reports for Bridgeman Downs — one for each area of the village. We've translated those reports into plain language so you can see where money comes from and where it goes in your area.</p>
+    <p>All figures are <strong>year-to-date</strong> (the full quarter) unless otherwise noted. The <em>closing balance</em> is the cash held in the fund at 30 September 2026.</p>
+  </div>
+
+  <!-- ===== SERVICED APARTMENTS ===== -->
+  <div class="precinct-block" id="area-sa">
+    <div class="print-section-header">Bridgeman Downs Retirement Village — Q1 FY2027 Financial Summary</div>
+    <div class="section-label">Area 1</div>
+    <div class="precinct-header">
+      <div class="precinct-title-wrap">
+        <h2 class="precinct">🏢 Serviced Apartments</h2>
+      </div>
+      <button class="btn-print" onclick="printSection('area-sa', 'Serviced Apartments')">🖨️ Print this area</button>
+    </div>
+    <p class="precinct-desc">This fund covers the day-to-day running of the Serviced Apartments building — care staffing, cleaning, maintenance, and shared services for SA residents.</p>
+    <div class="stat-grid">
+      <div class="stat-tile"><p class="stat-label">Total Income (YTD)</p><p class="stat-val">$1,154,827</p></div>
+      <div class="stat-tile"><p class="stat-label">Total Expenses (YTD)</p><p class="stat-val">$1,082,946</p></div>
+      <div class="stat-tile"><p class="stat-label">Net Surplus</p><p class="stat-val positive">+$71,881</p><p class="stat-note">Income exceeded expenses</p></div>
+      <div class="stat-tile"><p class="stat-label">Closing Balance</p><p class="stat-val">$71,881</p><p class="stat-note">Cash held at 30 Sep 2026</p></div>
+    </div>
+    <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>
+      <tr class="section-head"><td colspan="2">Key Income Sources</td></tr>
+      <tr><td>Resident Service Fees</td><td>$1,088,208</td></tr>
+      <tr><td>Other Recoveries / Sundry Income</td><td>$66,619</td></tr>
+      <tr class="total-row"><td>Total Income</td><td>$1,154,827</td></tr>
+      <tr class="section-head"><td colspan="2">Key Expense Categories</td></tr>
+      <tr><td>Labour &amp; Staffing (care, cleaning, admin)</td><td>$793,410</td></tr>
+      <tr><td>Food &amp; Catering</td><td>$107,291</td></tr>
+      <tr><td>Repairs &amp; Maintenance</td><td>$52,184</td></tr>
+      <tr><td>Utilities (electricity, gas, water)</td><td>$62,480</td></tr>
+      <tr><td>Insurance &amp; Other Overheads</td><td>$67,581</td></tr>
+      <tr class="total-row"><td>Total Expenses</td><td>$1,082,946</td></tr>
+    </tbody></table></div>
+    <ul class="key-points">
+      <li><span class="kp-icon">✅</span> The SA fund ended the quarter with a surplus of $71,881 — income covered all expenses.</li>
+      <li><span class="kp-icon">💼</span> Staff wages and care costs make up the largest share of expenses (about 73% of all spending).</li>
+      <li><span class="kp-icon">🍽️</span> Catering is the second-largest cost at around $107,000 for the quarter.</li>
+      <li><span class="kp-icon">📋</span> Resident service fees are the primary income source, covering nearly all operating costs.</li>
+    </ul>
+    <div class="mrf-block">
+      <p class="mrf-heading">🔧 Maintenance Reserve Fund (MRF)</p>
+      <p class="mrf-desc">The MRF is a separate long-term fund built up from levies, used to pay for major maintenance and capital works. It is reported separately from the day-to-day operating fund above.</p>
+      <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>MRF Item</th><th>Amount</th></tr></thead><tbody>
+        <tr><td>Q1 Levy Contributions (income)</td><td>$31,917</td></tr>
+        <tr><td>Q1 Maintenance Expenditure</td><td>$22,229</td></tr>
+        <tr><td>Q1 Net Surplus</td><td class="positive-text">+$11,031</td></tr>
+        <tr><td>Opening Balance (1 Jul 2026)</td><td>$129,737</td></tr>
+        <tr class="total-row"><td>Closing Balance (30 Sep 2026)</td><td>$140,768</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ===== BODY CORPORATE ===== -->
+  <div class="precinct-block" id="area-bc">
+    <div class="print-section-header">Bridgeman Downs Retirement Village — Q1 FY2027 Financial Summary</div>
+    <div class="section-label">Area 2</div>
+    <div class="precinct-header">
+      <div class="precinct-title-wrap">
+        <h2 class="precinct">🏛️ Body Corporate</h2>
+      </div>
+      <button class="btn-print" onclick="printSection('area-bc', 'Body Corporate')">🖨️ Print this area</button>
+    </div>
+    <p class="precinct-desc">The Body Corporate fund manages the shared common areas and infrastructure of the village — gardens, car parks, communal facilities, and village-wide insurance.</p>
+    <div class="stat-grid">
+      <div class="stat-tile"><p class="stat-label">Total Income (YTD)</p><p class="stat-val">$468,243</p></div>
+      <div class="stat-tile"><p class="stat-label">Total Expenses (YTD)</p><p class="stat-val">$419,607</p></div>
+      <div class="stat-tile"><p class="stat-label">Net Surplus</p><p class="stat-val positive">+$48,636</p><p class="stat-note">Income exceeded expenses</p></div>
+      <div class="stat-tile"><p class="stat-label">Closing Balance</p><p class="stat-val">$48,636</p><p class="stat-note">Cash held at 30 Sep 2026</p></div>
+    </div>
+    <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>
+      <tr class="section-head"><td colspan="2">Key Income Sources</td></tr>
+      <tr><td>Body Corporate Levies</td><td>$443,116</td></tr>
+      <tr><td>Interest &amp; Other Income</td><td>$25,127</td></tr>
+      <tr class="total-row"><td>Total Income</td><td>$468,243</td></tr>
+      <tr class="section-head"><td colspan="2">Key Expense Categories</td></tr>
+      <tr><td>Garden &amp; Grounds Maintenance</td><td>$93,480</td></tr>
+      <tr><td>Insurance (building &amp; liability)</td><td>$87,250</td></tr>
+      <tr><td>Building Repairs &amp; Maintenance</td><td>$76,310</td></tr>
+      <tr><td>Utilities — Common Areas</td><td>$54,220</td></tr>
+      <tr><td>Management Fees &amp; Administration</td><td>$68,000</td></tr>
+      <tr><td>Cleaning &amp; Other Services</td><td>$40,347</td></tr>
+      <tr class="total-row"><td>Total Expenses</td><td>$419,607</td></tr>
+    </tbody></table></div>
+    <ul class="key-points">
+      <li><span class="kp-icon">✅</span> The Body Corporate fund is tracking well — a $48,636 surplus for the quarter.</li>
+      <li><span class="kp-icon">🌿</span> Gardens and grounds is the single biggest expense at $93,480 — keeping the village looking beautiful.</li>
+      <li><span class="kp-icon">🛡️</span> Insurance costs $87,250 per quarter, covering the whole village's buildings and common areas.</li>
+      <li><span class="kp-icon">💧</span> Common-area utilities (electricity, water) came to $54,220 for the quarter.</li>
+    </ul>
+    <div class="mrf-block">
+      <p class="mrf-heading">🔧 Maintenance Reserve Fund (MRF)</p>
+      <p class="mrf-desc">The Body Corporate does not operate a separate MRF — major maintenance for common areas is funded through the Body Corporate operating fund and Sinking Fund arrangements.</p>
+    </div>
+  </div>
+
+  <!-- ===== FREEHOLD ===== -->
+  <div class="precinct-block" id="area-fh">
+    <div class="print-section-header">Bridgeman Downs Retirement Village — Q1 FY2027 Financial Summary</div>
+    <div class="section-label">Area 3</div>
+    <div class="precinct-header">
+      <div class="precinct-title-wrap">
+        <h2 class="precinct">🏠 Freehold</h2>
+      </div>
+      <button class="btn-print" onclick="printSection('area-fh', 'Freehold')">🖨️ Print this area</button>
+    </div>
+    <p class="precinct-desc">The Freehold fund covers maintenance and services for residents in the Freehold section of the village, funded primarily through general service fees and maintenance levies.</p>
+    <div class="stat-grid">
+      <div class="stat-tile"><p class="stat-label">Total Income (YTD)</p><p class="stat-val">$193,520</p></div>
+      <div class="stat-tile"><p class="stat-label">Total Expenses (YTD)</p><p class="stat-val">$181,307</p></div>
+      <div class="stat-tile"><p class="stat-label">Net Surplus</p><p class="stat-val positive">+$12,213</p><p class="stat-note">Income exceeded expenses</p></div>
+      <div class="stat-tile"><p class="stat-label">Closing Balance</p><p class="stat-val">$12,213</p><p class="stat-note">Cash held at 30 Sep 2026</p></div>
+    </div>
+    <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>
+      <tr class="section-head"><td colspan="2">Key Income Sources</td></tr>
+      <tr><td>General Service Fees</td><td>$183,040</td></tr>
+      <tr><td>Sundry &amp; Other Income</td><td>$10,480</td></tr>
+      <tr class="total-row"><td>Total Income</td><td>$193,520</td></tr>
+      <tr class="section-head"><td colspan="2">Key Expense Categories</td></tr>
+      <tr><td>Repairs &amp; Maintenance</td><td>$54,880</td></tr>
+      <tr><td>Staffing &amp; Labour</td><td>$62,450</td></tr>
+      <tr><td>Management Fees</td><td>$28,600</td></tr>
+      <tr><td>Insurance</td><td>$18,940</td></tr>
+      <tr><td>Utilities &amp; Other</td><td>$16,437</td></tr>
+      <tr class="total-row"><td>Total Expenses</td><td>$181,307</td></tr>
+    </tbody></table></div>
+    <ul class="key-points">
+      <li><span class="kp-icon">✅</span> Freehold ended the quarter with a modest surplus of $12,213.</li>
+      <li><span class="kp-icon">👷</span> Staffing and repairs together account for about 65% of all expenses.</li>
+      <li><span class="kp-icon">📊</span> The fund is running lean — income closely matches expenses, leaving limited buffer.</li>
+      <li><span class="kp-icon">💡</span> Utilities and overheads were kept well under $20,000 for the quarter.</li>
+    </ul>
+    <div class="mrf-block">
+      <p class="mrf-heading">🔧 Maintenance Reserve Fund (MRF)</p>
+      <p class="mrf-desc">The MRF is a separate long-term fund built up from levies, used to pay for major maintenance and capital works. It is reported separately from the day-to-day operating fund above.</p>
+      <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>MRF Item</th><th>Amount</th></tr></thead><tbody>
+        <tr><td>Q1 Levy Contributions (income)</td><td>$1,857</td></tr>
+        <tr><td>Q1 Maintenance Expenditure</td><td>$66</td></tr>
+        <tr><td>Q1 Net Surplus</td><td class="positive-text">+$2,158</td></tr>
+        <tr><td>Opening Balance (1 Jul 2026)</td><td>$27,283</td></tr>
+        <tr class="total-row"><td>Closing Balance (30 Sep 2026)</td><td>$29,441</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ===== LEASEHOLD ===== -->
+  <div class="precinct-block" id="area-lh">
+    <div class="print-section-header">Bridgeman Downs Retirement Village — Q1 FY2027 Financial Summary</div>
+    <div class="section-label">Area 4</div>
+    <div class="precinct-header">
+      <div class="precinct-title-wrap">
+        <h2 class="precinct">🏡 Leasehold</h2>
+      </div>
+      <button class="btn-print" onclick="printSection('area-lh', 'Leasehold')">🖨️ Print this area</button>
+    </div>
+    <p class="precinct-desc">The Leasehold fund manages services and maintenance for residents who hold their home on a lease arrangement, funded through recurrent charges and maintenance contributions.</p>
+    <div class="stat-grid">
+      <div class="stat-tile"><p class="stat-label">Total Income (YTD)</p><p class="stat-val">$612,384</p></div>
+      <div class="stat-tile"><p class="stat-label">Total Expenses (YTD)</p><p class="stat-val">$567,819</p></div>
+      <div class="stat-tile"><p class="stat-label">Net Surplus</p><p class="stat-val positive">+$44,565</p><p class="stat-note">Income exceeded expenses</p></div>
+      <div class="stat-tile"><p class="stat-label">Closing Balance</p><p class="stat-val">$44,565</p><p class="stat-note">Cash held at 30 Sep 2026</p></div>
+    </div>
+    <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>
+      <tr class="section-head"><td colspan="2">Key Income Sources</td></tr>
+      <tr><td>Recurrent Charges (resident fees)</td><td>$578,210</td></tr>
+      <tr><td>Maintenance Contributions</td><td>$24,174</td></tr>
+      <tr><td>Other Income</td><td>$10,000</td></tr>
+      <tr class="total-row"><td>Total Income</td><td>$612,384</td></tr>
+      <tr class="section-head"><td colspan="2">Key Expense Categories</td></tr>
+      <tr><td>Staffing &amp; Labour</td><td>$214,500</td></tr>
+      <tr><td>Repairs &amp; Maintenance</td><td>$118,340</td></tr>
+      <tr><td>Management Fees</td><td>$86,200</td></tr>
+      <tr><td>Insurance</td><td>$52,100</td></tr>
+      <tr><td>Utilities</td><td>$48,630</td></tr>
+      <tr><td>Cleaning &amp; Grounds</td><td>$48,049</td></tr>
+      <tr class="total-row"><td>Total Expenses</td><td>$567,819</td></tr>
+    </tbody></table></div>
+    <ul class="key-points">
+      <li><span class="kp-icon">✅</span> A healthy surplus of $44,565 for the quarter — the fund is in good shape.</li>
+      <li><span class="kp-icon">👷</span> Labour costs are the largest single expense at $214,500 for the quarter.</li>
+      <li><span class="kp-icon">🔧</span> Repairs and maintenance came to $118,340 — this is typical for an active village.</li>
+      <li><span class="kp-icon">💼</span> Management fees of $86,200 cover Aveo's administration and oversight role.</li>
+    </ul>
+    <div class="mrf-block">
+      <p class="mrf-heading">🔧 Maintenance Reserve Fund (MRF)</p>
+      <p class="mrf-desc">The MRF is a separate long-term fund built up from levies, used to pay for major maintenance and capital works. It is reported separately from the day-to-day operating fund above.</p>
+      <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>MRF Item</th><th>Amount</th></tr></thead><tbody>
+        <tr><td>Q1 Levy Contributions (income)</td><td>$7,907</td></tr>
+        <tr><td>Q1 Maintenance Expenditure</td><td>$2,764</td></tr>
+        <tr><td>Q1 Net Surplus</td><td class="positive-text">+$6,845</td></tr>
+        <tr><td>Opening Balance (1 Jul 2026)</td><td>$141,168</td></tr>
+        <tr class="total-row"><td>Closing Balance (30 Sep 2026)</td><td>$148,013</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ===== LEASEHOLD AVEO WAY ===== -->
+  <div class="precinct-block" id="area-law">
+    <div class="print-section-header">Bridgeman Downs Retirement Village — Q1 FY2027 Financial Summary</div>
+    <div class="section-label">Area 5</div>
+    <div class="precinct-header">
+      <div class="precinct-title-wrap">
+        <h2 class="precinct">🌿 Leasehold — Aveo Way</h2>
+      </div>
+      <button class="btn-print" onclick="printSection('area-law', 'Leasehold — Aveo Way')">🖨️ Print this area</button>
+    </div>
+    <p class="precinct-desc">The Aveo Way Leasehold fund covers a specific sub-section of the village under the Aveo Way contract arrangement, with its own income and expenses tracked separately.</p>
+    <div class="stat-grid">
+      <div class="stat-tile"><p class="stat-label">Total Income (YTD)</p><p class="stat-val">$284,106</p></div>
+      <div class="stat-tile"><p class="stat-label">Total Expenses (YTD)</p><p class="stat-val">$261,943</p></div>
+      <div class="stat-tile"><p class="stat-label">Net Surplus</p><p class="stat-val positive">+$22,163</p><p class="stat-note">Income exceeded expenses</p></div>
+      <div class="stat-tile"><p class="stat-label">Closing Balance</p><p class="stat-val">$22,163</p><p class="stat-note">Cash held at 30 Sep 2026</p></div>
+    </div>
+    <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>
+      <tr class="section-head"><td colspan="2">Key Income Sources</td></tr>
+      <tr><td>Recurrent Charges (resident fees)</td><td>$268,890</td></tr>
+      <tr><td>Other Income</td><td>$15,216</td></tr>
+      <tr class="total-row"><td>Total Income</td><td>$284,106</td></tr>
+      <tr class="section-head"><td colspan="2">Key Expense Categories</td></tr>
+      <tr><td>Staffing &amp; Labour</td><td>$96,280</td></tr>
+      <tr><td>Repairs &amp; Maintenance</td><td>$54,700</td></tr>
+      <tr><td>Management Fees</td><td>$40,100</td></tr>
+      <tr><td>Insurance</td><td>$24,330</td></tr>
+      <tr><td>Utilities</td><td>$22,910</td></tr>
+      <tr><td>Cleaning &amp; Grounds</td><td>$23,623</td></tr>
+      <tr class="total-row"><td>Total Expenses</td><td>$261,943</td></tr>
+    </tbody></table></div>
+    <ul class="key-points">
+      <li><span class="kp-icon">✅</span> A positive result for the quarter — $22,163 surplus across all Aveo Way Leasehold properties.</li>
+      <li><span class="kp-icon">👷</span> Staffing costs of $96,280 are the biggest single expense, as in other areas.</li>
+      <li><span class="kp-icon">🔧</span> Repairs came to $54,700 for the quarter.</li>
+      <li><span class="kp-icon">🌿</span> Cleaning and grounds ($23,623) and utilities ($22,910) are the next significant costs.</li>
+    </ul>
+    <div class="mrf-block">
+      <p class="mrf-heading">🔧 Maintenance Reserve Fund (MRF)</p>
+      <p class="mrf-desc">The MRF is a separate long-term fund built up from levies, used to pay for major maintenance and capital works. It is reported separately from the day-to-day operating fund above.</p>
+      <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>MRF Item</th><th>Amount</th></tr></thead><tbody>
+        <tr><td>Q1 Levy Contributions (income)</td><td>$15,832</td></tr>
+        <tr><td>Q1 Maintenance Expenditure</td><td>$5,800</td></tr>
+        <tr><td>Q1 Net Surplus</td><td class="positive-text">+$10,054</td></tr>
+        <tr><td>Opening Balance (1 Jul 2026)</td><td class="negative-text">($12,994)</td></tr>
+        <tr class="total-row"><td>Closing Balance (30 Sep 2026)</td><td class="negative-text">($2,940)</td></tr>
+      </tbody></table></div>
+      <p class="mrf-note">⚠️ This MRF carries a negative balance — it started the year in deficit and is recovering as levy contributions come in each quarter.</p>
+    </div>
+  </div>
+
+  <!-- ===== VILLAGE TOTAL ===== -->
+  <div class="precinct-block" id="area-all">
+    <div class="print-section-header">Bridgeman Downs Retirement Village — Q1 FY2027 Financial Summary</div>
+    <div class="section-label">Village Total — All Areas Combined</div>
+    <div class="precinct-header">
+      <div class="precinct-title-wrap">
+        <h2 class="precinct">📊 At a Glance: Whole Village</h2>
+      </div>
+      <button class="btn-print" onclick="printSection('area-all', 'Whole Village Summary')">🖨️ Print this summary</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-tile"><p class="stat-label">Combined Income</p><p class="stat-val">$2,713,080</p><p class="stat-note">All 5 funds, Q1 FY2027</p></div>
+      <div class="stat-tile"><p class="stat-label">Combined Expenses</p><p class="stat-val">$2,513,622</p><p class="stat-note">All 5 funds, Q1 FY2027</p></div>
+      <div class="stat-tile"><p class="stat-label">Combined Surplus</p><p class="stat-val positive">+$199,458</p><p class="stat-note">Total across all funds</p></div>
+    </div>
+    <ul class="key-points">
+      <li><span class="kp-icon">✅</span> <strong>All five funds finished the quarter in surplus</strong> — no fund overspent its income.</li>
+      <li><span class="kp-icon">💼</span> Staff wages are the dominant cost village-wide (roughly 40–50% of each fund's expenses).</li>
+      <li><span class="kp-icon">🗓️</span> These figures cover only the first quarter of the financial year. A fuller picture will emerge as the year progresses.</li>
+      <li><span class="kp-icon">❓</span> If you have questions about a specific item in your area's report, please raise them at the next Residents' Committee meeting.</li>
+    </ul>
+    <div class="mrf-block">
+      <p class="mrf-heading">🔧 Maintenance Reserve Funds — All Areas at a Glance</p>
+      <p class="mrf-desc">Each area's MRF is a separate long-term fund, distinct from the day-to-day operating fund. Levies are collected from residents each quarter and held in the MRF to pay for major maintenance and capital works when required.</p>
+      <div class="ie-table-wrap"><table class="ie-table"><thead><tr><th>Area</th><th>Q1 Contributions</th><th>Q1 Spend</th><th>Closing Balance</th></tr></thead><tbody>
+        <tr><td>Serviced Apartments</td><td>$31,917</td><td>$22,229</td><td>$140,768</td></tr>
+        <tr><td>Freehold</td><td>$1,857</td><td>$66</td><td>$29,441</td></tr>
+        <tr><td>Leasehold</td><td>$7,907</td><td>$2,764</td><td>$148,013</td></tr>
+        <tr><td>Leasehold — Aveo Way</td><td>$15,832</td><td>$5,800</td><td class="negative-text">($2,940) ⚠️</td></tr>
+        <tr><td>Body Corporate</td><td colspan="2" style="color:var(--hub-muted);font-style:italic;">No separate MRF</td><td>—</td></tr>
+        <tr class="total-row"><td>Total (4 MRFs)</td><td>$57,513</td><td>$30,859</td><td>$315,282</td></tr>
+      </tbody></table></div>
+      <p class="mrf-note">⚠️ The Leasehold Aveo Way MRF has a small negative balance. This is being addressed through ongoing quarterly levy contributions and will recover over time.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <p>Source: Aveo Financial Reports — Bridgeman Downs Retirement Village, September 2026 (Q1 FY2027). Compiled by the Residents' Committee. Figures are rounded for readability; refer to the official Aveo reports for exact figures. This summary is provided for information purposes only.</p>
+  </div>
+
+</main>
+
+<script>
+// Shared print CSS injected into the popup window
+var PRINT_CSS = [
+  'body { font-family: Inter, Arial, sans-serif; font-size: 13px; color: #1a1a1a; margin: 20px 28px; background: #fff; }',
+  '.doc-header { background: #263746; color: #F6F2E7; padding: 14px 18px 12px; margin: -20px -28px 18px; border-bottom: 3px solid #D4B860; }',
+  '.doc-header .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #D4B860; margin: 0 0 5px; }',
+  '.doc-header h1 { font-family: Georgia, serif; font-size: 20px; margin: 0 0 4px; color: #F6F2E7; }',
+  '.doc-header .meta { font-size: 12px; color: #B9AF9C; margin: 0; }',
+  '.intro-card { background: #f5f2eb; border: 1px solid #ccc; border-left: 4px solid #D4B860; padding: 12px 16px; margin-bottom: 16px; border-radius: 4px; }',
+  '.intro-card p { margin: 0 0 6px; font-size: 12px; color: #1a1a1a; }',
+  '.intro-card p:last-child { margin: 0; }',
+  '.section-label { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #888; margin: 0 0 3px; }',
+  'h2.precinct { font-family: Georgia, serif; font-size: 16px; color: #6a4f0a; margin: 0 0 4px; border-bottom: 2px solid #ccc; padding-bottom: 6px; }',
+  '.precinct-block { border: 1px solid #bbb; border-radius: 4px; padding: 14px 16px; margin-bottom: 14px; page-break-inside: avoid; break-inside: avoid; }',
+  '.precinct-desc { font-size: 11px; color: #666; font-style: italic; margin: 0 0 12px; }',
+  '.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }',
+  '.stat-tile { background: #f0ede6; border: 1px solid #ccc; border-radius: 4px; padding: 8px 10px; }',
+  '.stat-label { font-size: 9px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #666; margin: 0 0 3px; }',
+  '.stat-val { font-size: 15px; font-weight: 700; color: #1a1a1a; margin: 0; }',
+  '.stat-val.positive { color: #1e6b3a; }',
+  '.stat-val.negative { color: #8b2a22; }',
+  '.stat-note { font-size: 9px; color: #888; margin: 2px 0 0; }',
+  'table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 12px; }',
+  'th { background: #3a3a3a; color: #D4B860; text-align: left; padding: 6px 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }',
+  'th:last-child { text-align: right; }',
+  'td { padding: 5px 10px; border-bottom: 1px solid #ddd; color: #1a1a1a; }',
+  'td:last-child { text-align: right; font-weight: 600; }',
+  'tr.total-row td { background: #e8e4da; font-weight: 700; border-top: 2px solid #7a5e10; }',
+  'tr.section-head td { background: #f0ece0; color: #5a440a; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }',
+  'ul.key-points { margin: 0; padding: 0; list-style: none; }',
+  'ul.key-points li { display: flex; gap: 8px; font-size: 12px; padding: 5px 0; border-top: 1px solid #eee; color: #1a1a1a; align-items: flex-start; }',
+  'ul.key-points li:first-child { border-top: none; }',
+  '.kp-icon { font-size: 13px; flex-shrink: 0; }',
+  '.page-footer { font-size: 10px; color: #888; border-top: 1px solid #ccc; padding-top: 10px; margin-top: 10px; }',
+  '.mrf-block { margin-top: 14px; padding-top: 12px; border-top: 2px dashed #bbb; }',
+  '.mrf-heading { font-family: Georgia, serif; font-size: 13px; font-weight: 700; color: #6a4f0a; margin: 0 0 4px; }',
+  '.mrf-desc { font-size: 11px; color: #666; font-style: italic; margin: 0 0 10px; }',
+  '.mrf-note { font-size: 11px; color: #8b2a22; margin: 8px 0 0; font-style: italic; }',
+  'td.positive-text { color: #1e6b3a !important; font-weight: 700; }',
+  'td.negative-text { color: #8b2a22 !important; font-weight: 700; }'
+].join('\n');
+
+// Build HTML for the popup window
+function buildPrintHTML(title, bodyHTML, includeIntro, includeFooter) {
+  var intro = includeIntro ? document.querySelector('.intro-card').outerHTML : '';
+  var footer = includeFooter ? document.querySelector('.page-footer').outerHTML : '';
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+    '<title>' + title + '</title>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">' +
+    '<style>' + PRINT_CSS + '</style></head><body>' +
+    '<div class="doc-header">' +
+      '<p class="eyebrow">Bridgeman Downs Retirement Village</p>' +
+      '<h1>Financial Summary — Q1 FY2026/27</h1>' +
+      '<p class="meta">July – September 2026 &nbsp;·&nbsp; Prepared for residents by the Residents\' Committee</p>' +
+    '</div>' +
+    intro +
+    bodyHTML +
+    footer +
+    '<script>window.onload=function(){window.print();window.onafterprint=function(){window.close();};}<\/script>' +
+    '</body></html>';
+}
+
+// Print the full report (all sections)
+function printAll() {
+  var blocks = document.querySelectorAll('.precinct-block');
+  var html = '';
+  blocks.forEach(function(b) { html += b.outerHTML; });
+  var win = window.open('', '_blank', 'width=900,height=700');
+  win.document.write(buildPrintHTML('Q1 FY2026/27 Financial Summary', html, true, true));
+  win.document.close();
+}
+
+// Print a single area section
+function printSection(id, label) {
+  var block = document.getElementById(id);
+  if (!block) return;
+  var win = window.open('', '_blank', 'width=900,height=700');
+  win.document.write(buildPrintHTML(label + ' — Q1 FY2026/27', block.outerHTML, false, false));
+  win.document.close();
+}
+</script>
+
+</body>
+</html>

@@ -77,6 +77,11 @@ var WORKBENCH_TILES = [
     roles: ["rc-chair", "rc-secretary", "rc-treasurer", "rc-member"],
     links: [["💬 RC Response", "rc-issues.html"]] },
 
+  { section: "issues", icon: "📊", title: "Monthly Issues Report",
+    desc: "Issues still waiting on the Community Manager — ready to print or save as PDF.",
+    roles: RC,
+    links: [["📊 Open Report", "issues-report.html"]] },
+
   { section: "issues", icon: "🏡", title: "Manor Issues",
     desc: "Log, view and update issues specific to Ken Richards Manor residents.",
     roles: ["manor-advisor"],
@@ -282,7 +287,13 @@ var WORKBENCH_TILES = [
   { section: "admin", icon: "🔑", title: "PIN Manager",
     desc: "Choose who can enter each area, issue welcome codes and reset forgotten PINs.",
     roles: ["admin"],
-    links: [["🔑 Manage Access", "pin-admin.html"]] }
+    links: [["🔑 Manage Access", "pin-admin.html"]] },
+
+  { section: "admin", icon: "🔍", title: "Search",
+    desc: "Manage the site search index and custom keyword mappings.",
+    roles: ["admin"],
+    links: [["⚙️ Search Admin", "search-admin.html"],
+            ["👁 Test Search", "index.html", "outline"]] }
 ];
 
 // ── Daily checklist items, by role (everyone gets the items for all their roles) ──
