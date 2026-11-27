@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Approvals – BDRV Recipes</title>
+<style>
+:root{--navy:#263746;--navy2:#2f4456;--gold:#D4B860;--cream:#F6F2E7;--char:#3F4143;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--cream);font-family:Aptos,"Segoe UI",Calibri,Arial,sans-serif;font-size:19px;line-height:1.6}
+a{color:var(--gold)}
+.wrap{max-width:900px;margin:0 auto;padding:20px 18px 60px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.btn{display:inline-block;background:var(--gold);color:var(--navy);border:none;border-radius:8px;padding:10px 18px;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+h1{color:var(--gold);font-size:2.1em;line-height:1.2;margin:.2em 0 .1em}
+.subtitle{font-style:italic;font-size:1.25em;margin:0 0 .6em;color:var(--cream)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;border-top:2px solid var(--gold);border-bottom:1px solid var(--char);padding:10px 0;margin-bottom:18px;font-size:.95em}
+.meta b{color:var(--gold)}
+.intro{background:var(--navy2);border-left:5px solid var(--gold);padding:12px 16px;border-radius:6px;margin-bottom:22px}
+.cols{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;gap:28px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+h2{color:var(--gold);font-size:1.35em;border-bottom:1px solid var(--char);padding-bottom:4px;margin:0 0 10px}
+h3{color:var(--gold);font-size:1.05em;margin:16px 0 6px}
+ul.ing{list-style:none;padding:0;margin:0}
+ul.ing li{padding:7px 0 7px 26px;border-bottom:1px dotted #55606b;position:relative}
+ul.ing li:before{content:"\2022";color:var(--gold);position:absolute;left:6px;font-size:1.2em;line-height:1.3}
+ol.method{padding-left:1.4em;margin:0}
+ol.method li{margin-bottom:12px;padding-left:4px}
+ol.method li::marker{color:var(--gold);font-weight:700}
+.notes{margin-top:26px;background:var(--navy2);border:1px solid var(--char);border-radius:8px;padding:12px 18px}
+.notes h2{border:none;margin-bottom:4px}
+.foot{margin-top:34px;font-size:.85em;color:#c9c3b3;border-top:1px solid var(--char);padding-top:10px}
+/* index */
+.search{width:100%;font-size:19px;padding:12px 14px;border-radius:8px;border:2px solid var(--gold);background:var(--cream);color:var(--navy);margin:6px 0 20px;font-family:inherit}
+details.cat{background:var(--navy2);border:1px solid var(--char);border-radius:10px;margin-bottom:14px}
+details.cat summary{cursor:pointer;padding:14px 18px;font-size:1.25em;font-weight:700;color:var(--gold);list-style:none}
+details.cat summary::-webkit-details-marker{display:none}
+details.cat summary:after{content:"\25BC";float:right;font-size:.7em;margin-top:6px;transition:transform .2s}
+details.cat[open] summary:after{transform:rotate(180deg)}
+.count{color:var(--cream);font-weight:400;font-size:.75em;margin-left:6px}
+ul.list{list-style:none;margin:0;padding:0 10px 10px}
+ul.list li a{display:block;padding:11px 12px;border-top:1px solid var(--char);text-decoration:none;color:var(--cream)}
+ul.list li a:hover,ul.list li a:focus{background:var(--navy)}
+ul.list li a b{color:var(--gold);font-weight:700}
+ul.list li a span{font-style:italic;font-size:.9em;margin-left:6px}
+.lead{font-size:1.05em}
+.hidden{display:none!important}
+.addbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:6px 0 16px}
+.tag{display:inline-block;font-size:.72em;font-weight:700;background:var(--gold);color:var(--navy);border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:middle;font-style:normal}
+/* forms */
+.form label{display:block;font-weight:700;color:var(--gold);margin:18px 0 4px}
+.form .hint{display:block;font-weight:400;color:#c9c3b3;font-size:.85em;margin-top:2px}
+.form input[type=text],.form select,.form textarea,.field{width:100%;font-size:18px;padding:10px 12px;border-radius:8px;border:2px solid #55606b;background:var(--cream);color:var(--navy);font-family:inherit}
+.form textarea,.field.big{min-height:170px;line-height:1.5}
+.form input:focus,.form select:focus,.form textarea:focus,.field:focus{outline:none;border-color:var(--gold)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media(max-width:640px){.row2{grid-template-columns:1fr}}
+.req{color:#e8998c}
+.msg{border-radius:8px;padding:12px 16px;margin:16px 0}
+.msg.err{background:rgba(232,153,140,.2);border:1px solid #e8998c}
+.msg.ok{background:rgba(95,184,126,.2);border:1px solid #5fb87e}
+.hp{position:absolute;left:-5000px}
+/* admin */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.tabs button{font-family:inherit;font-size:17px;padding:8px 16px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;font-weight:700}
+.tabs button.on{background:var(--gold);color:var(--navy)}
+.card{background:var(--navy2);border:1px solid var(--char);border-left:5px solid var(--gold);border-radius:8px;padding:14px 18px;margin-bottom:16px}
+.card .when{font-size:.85em;color:#c9c3b3}
+.card .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn.green{background:#5fb87e;color:#10241a}
+.btn.red{background:#e8998c;color:#3a1410}
+.btn.small{padding:7px 14px;font-size:15px}
+.card label{display:block;font-weight:700;color:var(--gold);margin:10px 0 2px;font-size:.9em}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px}
+.pill{background:var(--navy2);border:2px solid var(--gold);color:var(--gold);border-radius:999px;padding:6px 16px;text-decoration:none;font-weight:700}
+.pill span{color:var(--cream);font-weight:400}
+.pill:hover{background:var(--gold);color:var(--navy)}
+h3.course{color:var(--cream);font-size:.85em;text-transform:uppercase;letter-spacing:.06em;margin:14px 22px 4px;opacity:.85}
+.soon{padding:0 22px 14px;font-style:italic;color:#c9c3b3}
+@media print{
+  body{background:#fff;color:#000;font-size:12pt}
+  .topbar,.noprint{display:none!important}
+  h1,h2,h3,.meta b{color:#000}
+  .subtitle{color:#222}
+  .intro,.notes{background:#fff;border-color:#999;color:#000}
+  ul.ing li{border-bottom:1px dotted #bbb}
+  ul.ing li:before,ol.method li::marker{color:#000}
+  .cols{grid-template-columns:1fr 1.5fr}
+  .foot{color:#444}
+  a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+  <a class="btn ghost" href="hub-admin.html">&larr; Hub Admin</a>
+  <span>
+    <a class="btn ghost" href="recipes/index.html">Recipe collection</a>
+    <button class="btn ghost hidden" id="logout" type="button">Sign out</button>
+  </span>
+</div>
+<h1>Recipe Approvals</h1>
+<p class="lead">For people given the <b>Recipe Approvals</b> area in the PIN Manager. Check residents' recipes, tidy them up if needed, then approve or reject them. Approved recipes appear in the collection straight away.</p>
+
+<div id="loginErr" class="msg err hidden"></div>
+
+<div id="app" class="hidden">
+  <div class="tabs" id="tabs"></div>
+  <div id="cards"></div>
+</div>
+
+<script src="hub-pin.js"></script>
+<script src="recipes/recipes-config.js"></script>
+<script src="recipes/recipes-common.js"></script>
+<script>
+(function () {
+  var H = window.RecipesHub, C = H.cfg, el = H.el;
+  var $ = function (id) { return document.getElementById(id); };
+  var items = [], tab = 'Pending';
+  var FIELDS = [
+    ['Title', 'Recipe name'], ['Subtitle', 'Short description'], ['Cuisine', 'Cuisine'],
+    ['Course', 'Course'], ['Serves', 'Serves / makes'], ['Name', 'Shown as (name)'], ['Unit', 'Unit'],
+    ['Ingredients', 'Ingredients (one per line; heading lines end in a colon)', true],
+    ['Method', 'Method (one step per line)', true], ['Notes', 'Tips or notes', true],
+    ['Source', 'Source'], ['Admin Note', 'Private note (not shown to residents)']
+  ];
+
+  // The Recipe Submissions script checks this sign-in pass with the PIN Manager
+  function pass() { return HubPin.token(); }
+  function signedOut(res) {
+    if (res && res.expired) { HubPin.expired(); return true; }
+    return false;
+  }
+
+  function load() {
+    if (!H.apiReady()) { showLoginErr('The API_URL in recipes/recipes-config.js has not been set yet.'); return; }
+    H.apiPost({ action: 'adminList', token: pass() }).then(function (res) {
+      if (signedOut(res)) return;
+      if (!res || !res.ok) { showLoginErr((res && res.error) || 'Could not load the recipes.'); return; }
+      items = res.items;
+      $('app').classList.remove('hidden'); $('logout').classList.remove('hidden');
+      draw();
+    }).catch(function () { showLoginErr('Could not reach the Recipe Submissions script. Check your connection and try again.'); });
+  }
+  function showLoginErr(m) { var e = $('loginErr'); e.textContent = m; e.classList.remove('hidden'); }
+  $('logout').addEventListener('click', function () { HubPin.signOut(); });
+
+  function draw() {
+    var tabs = $('tabs'); tabs.innerHTML = '';
+    ['Pending', 'Approved', 'Rejected'].forEach(function (t) {
+      var n = items.filter(function (i) { return i.Status === t; }).length;
+      var b = el('button', t === tab ? 'on' : '', t + ' (' + n + ')'); b.type = 'button';
+      b.onclick = function () { tab = t; draw(); };
+      tabs.appendChild(b);
+    });
+
+    var cards = $('cards'); cards.innerHTML = '';
+    var list = items.filter(function (i) { return i.Status === tab; }).reverse();   // newest first
+    if (!list.length) cards.appendChild(el('p', 'soon', 'Nothing here at the moment.'));
+    list.forEach(function (it) { cards.appendChild(card(it)); });
+  }
+
+  function card(it) {
+    var c = el('div', 'card');
+    c.appendChild(el('h2', '', it.Title));
+    var cuisineKnown = H.allCuisines(items.filter(function (i) { return i.Status === 'Approved'; })
+                                         .map(function (i) { return i.Cuisine; }))
+                        .map(function (x) { return x.toLowerCase(); });
+    var newC = cuisineKnown.indexOf(String(it.Cuisine).toLowerCase()) < 0;
+    c.appendChild(el('div', 'when', 'Submitted ' + it.Submitted + ' by ' + it.Name + (it.Unit ? ', Unit ' + it.Unit : '') +
+      ' · ' + it.Cuisine + ' · ' + it.Course + (it.Reviewed ? ' · Reviewed ' + it.Reviewed : '')));
+    if (newC) c.appendChild(el('p', 'msg ok', '★ New cuisine: “' + it.Cuisine + '”. Approving this recipe adds it to the collection as a new cuisine.'));
+
+    var preview = el('div'); preview.style.marginTop = '12px';
+    H.renderRecipe(preview, { title: it.Title, subtitle: it.Subtitle, cuisine: it.Cuisine, course: it.Course,
+      serves: it.Serves, ingredients: it.Ingredients, method: it.Method, notes: it.Notes,
+      source: it.Source, name: it.Name, unit: it.Unit });
+    preview.querySelector('h1').remove();   // title already shown on the card
+
+    var editor = el('div', 'hidden'), inputs = {};
+    FIELDS.forEach(function (f) {
+      var lab = el('label', '', f[1]); editor.appendChild(lab);
+      var inp = f[2] ? el('textarea', 'field big') : el('input', 'field');
+      if (!f[2]) inp.type = 'text';
+      inp.value = it[f[0]] == null ? '' : it[f[0]];
+      inputs[f[0]] = inp; editor.appendChild(inp);
+    });
+
+    var msg = el('div', 'msg hidden');
+    var act = el('div', 'actions');
+    function button(text, cls, fn) { var b = el('button', 'btn small ' + cls, text); b.type = 'button'; b.onclick = fn; act.appendChild(b); return b; }
+
+    var editBtn = button('✏️ Edit', 'ghost', function () {
+      var open = editor.classList.toggle('hidden') === false;
+      preview.classList.toggle('hidden', open);
+      editBtn.textContent = open ? '👁 Preview' : '✏️ Edit';
+    });
+    if (it.Status !== 'Approved') button('✅ Approve', 'green', function () { save('Approved'); });
+    if (it.Status !== 'Rejected') button('✖ Reject', 'red', function () {
+      if (confirm('Reject “' + it.Title + '”? It will not be shown in the collection. You can still approve it later from the Rejected tab.')) save('Rejected');
+    });
+    if (it.Status === 'Approved') button('↩ Unpublish (back to Pending)', 'ghost', function () { save('Pending'); });
+    button('💾 Save changes', '', function () { save(null); });
+    if (it.Status === 'Approved') {
+      var view = el('a', 'btn small ghost', '🔗 View on the Hub');
+      view.href = 'recipes/recipe.html?id=' + encodeURIComponent(it.ID); view.target = '_blank';
+      act.appendChild(view);
+    }
+
+    function save(status) {
+      var fields = {};
+      Object.keys(inputs).forEach(function (k) { fields[k] = inputs[k].value; });
+      msg.className = 'msg'; msg.textContent = 'Saving…';
+      H.apiPost({ action: 'adminSave', token: pass(), id: it.ID, fields: fields, status: status || '' })
+        .then(function (res) {
+          if (signedOut(res)) return;
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Unknown problem');
+          Object.keys(fields).forEach(function (k) { it[k] = fields[k]; });
+          if (status) { it.Status = status; it.Reviewed = 'just now'; }
+          draw();
+        }).catch(function (x) { msg.className = 'msg err'; msg.textContent = 'Could not save: ' + x.message; });
+    }
+
+    c.appendChild(preview); c.appendChild(editor); c.appendChild(act); c.appendChild(msg);
+    return c;
+  }
+
+  HubPin.require({
+    area: ['recipes', 'admin'],
+    title: '🔒 Recipe Approvals',
+    subtitle: 'For checking and approving recipes sent in by residents.'
+  }, load);
+})();
+</script>
+
+</div>
+</body>
+</html>
