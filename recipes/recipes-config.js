@@ -1,5 +1,5 @@
 /* Village Recipe Collection – shared settings.
-   API_URL: paste the Recipe Submissions Apps Script web app URL between the quotes.
+   API_URL: the Recipe Submissions Apps Script web app address.
    The rest of this file is generated – please don't edit it by hand. */
 window.RECIPES_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwgdFu6nUrvyelcxI5X5W1RefeNaQSaEdSqVE80n55boUFHXQcNpv1c5ddIHeZM4pjNqQ/exec',
