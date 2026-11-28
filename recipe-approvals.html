@@ -181,8 +181,40 @@ h3.course{color:var(--cream);font-size:.85em;text-transform:uppercase;letter-spa
     preview.querySelector('h1').remove();   // title already shown on the card
 
     var editor = el('div', 'hidden'), inputs = {};
+    // Drop-down list (with the current value kept, even if it's not a standard one)
+    function picker(options, current) {
+      var sel = el('select', 'field');
+      var list = options.slice();
+      if (current && list.indexOf(current) < 0) list.push(current);
+      list.forEach(function (o) { sel.add(new Option(o, o)); });
+      sel.value = current || list[0];
+      return sel;
+    }
+
     FIELDS.forEach(function (f) {
       var lab = el('label', '', f[1]); editor.appendChild(lab);
+
+      if (f[0] === 'Course') {
+        var cs = picker(C.COURSES || [], it.Course);
+        inputs.Course = cs; editor.appendChild(cs);
+        return;
+      }
+      if (f[0] === 'Cuisine') {
+        // Standard cuisines + any already in use by approved recipes, then "Add a new cuisine…"
+        var used = items.filter(function (i) { return i.Status === 'Approved'; }).map(function (i) { return i.Cuisine; });
+        var sel = picker(H.allCuisines(used), it.Cuisine);
+        sel.add(new Option('➕ Add a new cuisine…', '__new__'));
+        var other = el('input', 'field hidden'); other.type = 'text'; other.placeholder = 'Type the new cuisine, e.g. Italian';
+        other.style.marginTop = '8px';
+        sel.addEventListener('change', function () {
+          other.classList.toggle('hidden', sel.value !== '__new__');
+          if (sel.value === '__new__') other.focus();
+        });
+        editor.appendChild(sel); editor.appendChild(other);
+        inputs.Cuisine = { get value() { return sel.value === '__new__' ? other.value.trim() : sel.value; } };
+        return;
+      }
+
       var inp = f[2] ? el('textarea', 'field big') : el('input', 'field');
       if (!f[2]) inp.type = 'text';
       inp.value = it[f[0]] == null ? '' : it[f[0]];
@@ -213,6 +245,10 @@ h3.course{color:var(--cream);font-size:.85em;text-transform:uppercase;letter-spa
     function save(status) {
       var fields = {};
       Object.keys(inputs).forEach(function (k) { fields[k] = inputs[k].value; });
+      if (!fields.Cuisine) {
+        msg.className = 'msg err'; msg.textContent = 'Please type the name of the new cuisine before saving.';
+        return;
+      }
       msg.className = 'msg'; msg.textContent = 'Saving…';
       H.apiPost({ action: 'adminSave', token: pass(), id: it.ID, fields: fields, status: status || '' })
         .then(function (res) {
