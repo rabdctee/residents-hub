@@ -79,6 +79,12 @@ ul.list li a span{font-style:italic;font-size:.9em;margin-left:6px}
 .pill:hover{background:var(--gold);color:var(--navy)}
 h3.course{color:var(--cream);font-size:.85em;text-transform:uppercase;letter-spacing:.06em;margin:14px 22px 4px;opacity:.85}
 .soon{padding:0 22px 14px;font-style:italic;color:#c9c3b3}
+.maps{display:flex;flex-wrap:wrap;gap:14px;padding:0 22px 6px}
+.maps figure{margin:0;flex:0 1 240px}
+.maps img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--char)}
+.maps figcaption{font-size:.8em;color:#c9c3b3;text-align:center;margin-top:4px}
+.credit{font-size:.8em;color:#c9c3b3;margin-top:26px}
+@media print{.maps{display:none}}
 @media print{
   body{background:#fff;color:#000;font-size:12pt}
   .topbar,.noprint{display:none!important}

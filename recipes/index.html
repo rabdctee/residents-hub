@@ -78,6 +78,12 @@ ul.list li a span{font-style:italic;font-size:.9em;margin-left:6px}
 .pill:hover{background:var(--gold);color:var(--navy)}
 h3.course{color:var(--cream);font-size:.85em;text-transform:uppercase;letter-spacing:.06em;margin:14px 22px 4px;opacity:.85}
 .soon{padding:0 22px 14px;font-style:italic;color:#c9c3b3}
+.maps{display:flex;flex-wrap:wrap;gap:14px;padding:0 22px 6px}
+.maps figure{margin:0;flex:0 1 240px}
+.maps img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--char)}
+.maps figcaption{font-size:.8em;color:#c9c3b3;text-align:center;margin-top:4px}
+.credit{font-size:.8em;color:#c9c3b3;margin-top:26px}
+@media print{.maps{display:none}}
 @media print{
   body{background:#fff;color:#000;font-size:12pt}
   .topbar,.noprint{display:none!important}
@@ -101,9 +107,10 @@ h3.course{color:var(--cream);font-size:.85em;text-transform:uppercase;letter-spa
 <h1>Village Recipe Collection</h1>
 <p class="lead"><span id="total"></span> recipes from treasured cookbooks, clippings, family pages and residents' own kitchens, sorted by cuisine. Tap a recipe to open it – every recipe has its own <b>Print</b> button.</p>
 <div class="pills noprint" id="pills"></div>
-<input class="search noprint" type="search" id="q" placeholder="Search recipes, e.g. soup, chicken, cake, curry…" aria-label="Search recipes">
+<input class="search noprint" type="search" id="q" placeholder="Search recipes, e.g. chicken, cake, dal…" aria-label="Search recipes">
 <div id="list"></div>
 <p id="none" style="display:none">No recipes match that search.</p>
+<p class="credit">Maps drawn from Natural Earth outlines (public domain).</p>
 
 <script src="recipes-config.js"></script>
 <script src="recipes-common.js"></script>
@@ -136,6 +143,17 @@ h3.course{color:var(--cream);font-size:.85em;text-transform:uppercase;letter-spa
       var sum = el('summary', '', cu);
       sum.appendChild(el('span', 'count', inC.length ? '(' + inC.length + ')' : '(coming soon)'));
       d.appendChild(sum);
+      var maps = (C.MAPS || {})[cu];
+      if (maps && maps.length) {
+        var row = el('div', 'maps');
+        maps.forEach(function (m) {
+          var fig = el('figure'), img = el('img');
+          img.src = m.src; img.alt = 'Map of ' + m.caption; img.loading = 'lazy';
+          fig.appendChild(img); fig.appendChild(el('figcaption', '', m.caption));
+          row.appendChild(fig);
+        });
+        d.appendChild(row);
+      }
       if (!inC.length) {
         var p = el('p', 'soon', 'No ' + cu + ' recipes yet – if you have a favourite, ');
         var a = el('a', '', 'please share it!'); a.href = 'submit.html';
