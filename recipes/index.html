@@ -130,16 +130,23 @@ h3.course{color:var(--cream);font-size:.85em;text-transform:uppercase;letter-spa
     cuisines = std.concat(more);
 
     var list = document.getElementById('list'), pills = document.getElementById('pills');
+    var wasOpen = {};
+    list.querySelectorAll('details.cat[open]').forEach(function (x) { wasOpen[x.id] = true; });
     list.innerHTML = ''; pills.innerHTML = '';
     document.getElementById('total').textContent = all.length;
 
     cuisines.forEach(function (cu) {
       var inC = all.filter(function (r) { return String(r.cuisine).toLowerCase() === cu.toLowerCase(); });
       var pill = el('a', 'pill', cu + ' '); pill.href = '#c-' + slug(cu);
+      pill.addEventListener('click', function () {
+        var target = document.getElementById('c-' + slug(cu));
+        if (target) target.open = true;
+      });
       pill.appendChild(el('span', '', '(' + inC.length + ')'));
       pills.appendChild(pill);
 
       var d = el('details', 'cat'); d.id = 'c-' + slug(cu);
+      if (wasOpen[d.id]) d.open = true;
       var sum = el('summary', '', cu);
       sum.appendChild(el('span', 'count', inC.length ? '(' + inC.length + ')' : '(coming soon)'));
       d.appendChild(sum);
@@ -159,7 +166,6 @@ h3.course{color:var(--cream);font-size:.85em;text-transform:uppercase;letter-spa
         var a = el('a', '', 'please share it!'); a.href = 'submit.html';
         p.appendChild(a); d.appendChild(p);
       } else {
-        d.open = true;
         var courses = (C.COURSES || []).slice();
         inC.forEach(function (r) { if (courses.indexOf(r.course) < 0) courses.push(r.course); });
         courses.forEach(function (co) {
