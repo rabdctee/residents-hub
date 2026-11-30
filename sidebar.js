@@ -412,7 +412,19 @@
           </ul>
         </div>
 
-        <!-- Community -->
+        <!-- Our Village -->
+        <div class="sb-acc-header${openVillage}" onclick="sbToggle('sba-village')">
+          🏡 Our Village <span class="sb-acc-arrow">▼</span>
+        </div>
+        <div class="sb-acc-body${openVillage}" id="sba-village">
+          <ul class="sb-links">
+            <li><a href="our-story.html"${isActive('our-story.html') ? ' class="sb-active"' : ''}>📜 History</a></li>
+            <li><a href="memories.html"${isActive('memories.html') ? ' class="sb-active"' : ''}>🕰️ Down Memory Lane</a></li>
+            <li><a href="village-map.html"${isActive('village-map.html') ? ' class="sb-active"' : ''}>🗺️ Village Map</a></li>
+          </ul>
+        </div>
+         
+         <!-- Community -->
         <div class="sb-acc-header${openCommunity}" onclick="sbToggle('sba-community')">
           🧑‍🤝‍🧑 Our Community <span class="sb-acc-arrow">▼</span>
         </div>
@@ -424,18 +436,6 @@
             <li><a href="classifieds.html"${isActive('classifieds.html') ? ' class="sb-active"' : ''}>📌 Classifieds</a></li>
             <li><a href="savings.html"${isActive('savings.html') ? ' class="sb-active"' : ''}>💲 Price Checker</a></li>
             <li><a href="travel-gallery.html"${isActive('travel-gallery.html') ? ' class="sb-active"' : ''}>✈️ Travel Pics</a></li>
-          </ul>
-        </div>
-
-        <!-- Our Village -->
-        <div class="sb-acc-header${openVillage}" onclick="sbToggle('sba-village')">
-          🏡 Our Village <span class="sb-acc-arrow">▼</span>
-        </div>
-        <div class="sb-acc-body${openVillage}" id="sba-village">
-          <ul class="sb-links">
-            <li><a href="our-story.html"${isActive('our-story.html') ? ' class="sb-active"' : ''}>📜 History</a></li>
-            <li><a href="memories.html"${isActive('memories.html') ? ' class="sb-active"' : ''}>🕰️ Down Memory Lane</a></li>
-            <li><a href="village-map.html"${isActive('village-map.html') ? ' class="sb-active"' : ''}>🗺️ Village Map</a></li>
           </ul>
         </div>
 
