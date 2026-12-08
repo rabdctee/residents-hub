@@ -138,7 +138,7 @@ var WORKBENCH_TILES = [
             ["🎵 Concerts", "concerts.html", "outline"]] },
 
   { section: "events", icon: "🔥", title: "Fireside Talks",
-    desc: "Manage the talks schedule and video archive, and review volunteer submissions.",
+    desc: "Manage the talks schedule, upload recordings and handouts, and review volunteer submissions.",
     roles: ["sc-convenor"],
     links: [["⚙️ Manage Talks", "fireside-talks-admin.html"],
             ["👁 View Live Page", "fireside-talks.html", "outline"]] },
