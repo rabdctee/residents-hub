@@ -341,9 +341,15 @@
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label>Google Drive Video ID<span class="hint">Only needed once the talk is over and you have the recording — see the note below</span></label>
+            <label>Recording (video or audio)<span class="hint">Paste the Google Drive share link once the talk is over and you have the recording</span></label>
             <input type="text" id="tf-driveid">
           </div>
+          <div class="form-field">
+            <label>Handout / Slides (PDF)<span class="hint">Optional — paste the Google Drive share link for a PDF to go with the talk</span></label>
+            <input type="text" id="tf-pdfid">
+          </div>
+        </div>
+        <div class="form-row">
           <div class="form-field">
             <label>Status</label>
             <select id="tf-status">
@@ -480,7 +486,8 @@
         '<div><div class="talk-row-title">' + escapeHtml(t.Title || 'Untitled Talk') + '</div>' +
         '<div class="talk-row-meta">' + escapeHtml(t.Speaker || '') + ' &middot; ' + dateLabel +
         (t.TalkTime ? ' &middot; ' + escapeHtml(t.TalkTime) : '') + ' &middot; <strong>' + t.Status + '</strong>' +
-        (t.DriveFileID ? ' &middot; 🎥 video attached' : '') + '</div></div>' +
+        (t.DriveFileID ? ' &middot; 🎥 recording attached' : '') +
+        (t.PdfFileID ? ' &middot; 📄 PDF attached' : '') + '</div></div>' +
         '<div class="talk-row-actions"><button class="small-btn btn-edit" onclick="editTalk(\'' + t.ID + '\')">✏️ Edit</button></div>';
       container.appendChild(row);
     });
@@ -498,6 +505,7 @@
     document.getElementById('tf-title').value = t.Title || '';
     document.getElementById('tf-description').value = t.Description || '';
     document.getElementById('tf-driveid').value = t.DriveFileID || '';
+    document.getElementById('tf-pdfid').value = t.PdfFileID || '';
     document.getElementById('tf-status').value = t.Status || 'Upcoming';
     window.scrollTo({top:0, behavior:'smooth'});
   }
@@ -512,6 +520,7 @@
     document.getElementById('tf-title').value = '';
     document.getElementById('tf-description').value = '';
     document.getElementById('tf-driveid').value = '';
+    document.getElementById('tf-pdfid').value = '';
     document.getElementById('tf-status').value = 'Upcoming';
   }
 
@@ -531,6 +540,7 @@
       title:       document.getElementById('tf-title').value.trim(),
       description: document.getElementById('tf-description').value.trim(),
       driveId:     extractDriveId(document.getElementById('tf-driveid').value.trim()),
+      pdfId:       extractDriveId(document.getElementById('tf-pdfid').value.trim()),
       status:      document.getElementById('tf-status').value
     };
     payload.action = id ? 'updateTalk' : 'addTalk';
