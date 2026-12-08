@@ -143,6 +143,19 @@
     .btn-save{ background:#1F4E79; color:white; }
     .btn-clear{ background:#e2e3e5; color:#444; }
 
+    /* ===== Upload buttons ===== */
+    .upload-box{ margin-bottom:8px; }
+    .upload-btn{
+      background:#D4B860; color:#263746; border:none; border-radius:6px;
+      padding:10px 18px; font-weight:700; font-size:0.9em; cursor:pointer;
+    }
+    .upload-btn:disabled{ opacity:0.6; cursor:wait; }
+    .upload-status{ font-size:0.85em; margin-top:6px; min-height:1.2em; }
+    .upload-status.ok{ color:#2e7d32; font-weight:700; }
+    .upload-status.err{ color:#c62828; font-weight:700; }
+    .upload-bar{ height:8px; background:#e0e0e0; border-radius:4px; overflow:hidden; margin-top:4px; }
+    .upload-bar span{ display:block; height:100%; width:0; background:#D4B860; transition:width 0.3s; }
+
     /* ===== Talks list ===== */
     .filter-row{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
     .filter-btn{
@@ -261,6 +274,10 @@
       background:#12181f; color:#c3ccd9; border-color:#2e3b4b;
     }
     .btn-clear{ background:#2e3b4b; color:#c3ccd9; }
+    .upload-status{ color:#c3ccd9; }
+    .upload-status.ok{ color:#6fcf97; }
+    .upload-status.err{ color:#f28b82; }
+    .upload-bar{ background:#2e3b4b; }
 
     .filter-btn{ background:#1c2530; border-color:#2e3b4b; color:#6fa8dc; }
     .refresh-btn{ background:#1c2530; border-color:#2e3b4b; color:#6fa8dc; }
@@ -341,12 +358,22 @@
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label>Recording (video or audio)<span class="hint">Paste the Google Drive share link once the talk is over and you have the recording</span></label>
-            <input type="text" id="tf-driveid">
+            <label>Recording (video or audio)<span class="hint">Once the talk is over, click Upload and choose the recording from your computer</span></label>
+            <div class="upload-box">
+              <button type="button" class="upload-btn" onclick="document.getElementById('uf-recording').click()">⬆️ Upload recording</button>
+              <input type="file" id="uf-recording" accept="audio/*,video/*" style="display:none" onchange="uploadFile(this, 'tf-driveid', 'up-recording')">
+              <div class="upload-status" id="up-recording"></div>
+            </div>
+            <input type="text" id="tf-driveid" placeholder="…or paste a Google Drive link (optional)">
           </div>
           <div class="form-field">
-            <label>Handout / Slides (PDF)<span class="hint">Optional — paste the Google Drive share link for a PDF to go with the talk</span></label>
-            <input type="text" id="tf-pdfid">
+            <label>Handout / Slides (PDF)<span class="hint">Optional — click Upload and choose the PDF from your computer</span></label>
+            <div class="upload-box">
+              <button type="button" class="upload-btn" onclick="document.getElementById('uf-pdf').click()">⬆️ Upload PDF</button>
+              <input type="file" id="uf-pdf" accept="application/pdf,.pdf" style="display:none" onchange="uploadFile(this, 'tf-pdfid', 'up-pdf')">
+              <div class="upload-status" id="up-pdf"></div>
+            </div>
+            <input type="text" id="tf-pdfid" placeholder="…or paste a Google Drive link (optional)">
           </div>
         </div>
         <div class="form-row">
@@ -506,6 +533,7 @@
     document.getElementById('tf-description').value = t.Description || '';
     document.getElementById('tf-driveid').value = t.DriveFileID || '';
     document.getElementById('tf-pdfid').value = t.PdfFileID || '';
+    resetUploadStatus();
     document.getElementById('tf-status').value = t.Status || 'Upcoming';
     window.scrollTo({top:0, behavior:'smooth'});
   }
@@ -521,12 +549,17 @@
     document.getElementById('tf-description').value = '';
     document.getElementById('tf-driveid').value = '';
     document.getElementById('tf-pdfid').value = '';
+    resetUploadStatus();
     document.getElementById('tf-status').value = 'Upcoming';
   }
 
   function saveTalk() {
     var saveBtn = document.querySelector('.btn-save');
     if (saveBtn.disabled) return; // already saving — ignore extra clicks
+    if (uploadsInProgress > 0) {
+      alert('Please wait until the upload has finished before saving.');
+      return;
+    }
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving…';
 
@@ -564,6 +597,108 @@
       saveBtn.disabled = false;
       saveBtn.textContent = '💾 Save Talk';
     });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     FILE UPLOADS — sends a recording or PDF straight into
+     Google Drive (via the Apps Script), a piece at a time,
+     then fills in the box with the new file's ID.
+  ══════════════════════════════════════════════════════ */
+  var CHUNK_SIZE = 5 * 1024 * 1024;   // 5 MB pieces (must be a multiple of 256 KB)
+  var uploadsInProgress = 0;
+
+  function resetUploadStatus() {
+    ['up-recording', 'up-pdf'].forEach(function(id){
+      var el = document.getElementById(id);
+      el.className = 'upload-status'; el.innerHTML = '';
+    });
+  }
+
+  function readPieceAsBase64(blob) {
+    return new Promise(function(resolve, reject){
+      var r = new FileReader();
+      r.onload = function(){ resolve(String(r.result).split(',')[1] || ''); };
+      r.onerror = function(){ reject(new Error('Could not read the file from your computer.')); };
+      r.readAsDataURL(blob);
+    });
+  }
+
+  function postToScript(body) {
+    body.key = ADMIN_KEY;
+    body.token = HubPin.token();
+    return fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(body)
+    }).then(function(r){ return r.json(); }).then(function(res){
+      if (res.signIn) { HubPin.expired(); throw new Error('Please sign in again.'); }
+      if (res.result !== 'success') throw new Error(res.message || 'Something went wrong.');
+      return res;
+    });
+  }
+
+  function niceSize(bytes) {
+    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+
+  function uploadFile(input, targetFieldId, statusId) {
+    var file = input.files && input.files[0];
+    input.value = '';                    // so the same file can be chosen again if needed
+    if (!file) return;
+
+    var status = document.getElementById(statusId);
+    var btn    = input.previousElementSibling;
+    var mime   = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : '');
+    var isPdfBox = targetFieldId === 'tf-pdfid';
+
+    if (isPdfBox ? mime !== 'application/pdf' : !/^(audio|video)\//.test(mime)) {
+      status.className = 'upload-status err';
+      status.textContent = isPdfBox ? 'Please choose a PDF file.' : 'Please choose an audio or video file.';
+      return;
+    }
+    if (file.size > 1024 * 1048576 &&
+        !confirm('This file is ' + niceSize(file.size) + '. Large files can take a long time to upload — please keep this page open until it finishes. Carry on?')) {
+      return;
+    }
+
+    uploadsInProgress++;
+    btn.disabled = true;
+    status.className = 'upload-status';
+    status.innerHTML = 'Uploading <b>' + escapeHtml(file.name) + '</b> (' + niceSize(file.size) + ') — please keep this page open…' +
+                       '<div class="upload-bar"><span></span></div>';
+    var bar = status.querySelector('.upload-bar span');
+
+    postToScript({ action: 'startUpload', fileName: file.name, mimeType: mime, size: file.size })
+      .then(function(res){
+        var uploadId = res.uploadId;
+        var start = 0;
+        function sendNext() {
+          var piece = file.slice(start, Math.min(start + CHUNK_SIZE, file.size));
+          return readPieceAsBase64(piece).then(function(b64){
+            return postToScript({ action: 'uploadChunk', uploadId: uploadId, start: start, data: b64 });
+          }).then(function(r){
+            start += piece.size;
+            bar.style.width = Math.round(start / file.size * 100) + '%';
+            if (r.done) return r.fileId;
+            if (start >= file.size) throw new Error('Google Drive did not confirm the upload.');
+            return sendNext();
+          });
+        }
+        return sendNext();
+      })
+      .then(function(fileId){
+        document.getElementById(targetFieldId).value = fileId;
+        status.className = 'upload-status ok';
+        status.textContent = '✅ ' + file.name + ' uploaded. Now click "Save Talk" to attach it.';
+      })
+      .catch(function(err){
+        status.className = 'upload-status err';
+        status.textContent = '❌ Upload failed: ' + err.message + ' Please try again.';
+      })
+      .then(function(){
+        uploadsInProgress--;
+        btn.disabled = false;
+      });
   }
 
   /* ══════════════════════════════════════════════════════
