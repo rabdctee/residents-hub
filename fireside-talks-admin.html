@@ -361,7 +361,7 @@
             <label>Recording (video or audio)<span class="hint">Once the talk is over, click Upload and choose the recording from your computer</span></label>
             <div class="upload-box">
               <button type="button" class="upload-btn" onclick="document.getElementById('uf-recording').click()">⬆️ Upload recording</button>
-              <input type="file" id="uf-recording" accept="audio/*,video/*" style="display:none" onchange="uploadFile(this, 'tf-driveid', 'up-recording')">
+              <input type="file" id="uf-recording" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.qta,.caf,.mp4,.mov" style="display:none" onchange="uploadFile(this, 'tf-driveid', 'up-recording')">
               <div class="upload-status" id="up-recording"></div>
             </div>
             <input type="text" id="tf-driveid" placeholder="…or paste a Google Drive link (optional)">
@@ -637,6 +637,19 @@
     });
   }
 
+  /* Some computers don't say what kind of file it is (common with iPhone
+     Voice Memos), so fall back to the ending of the file name. */
+  function guessType(name) {
+    var ext = (String(name).match(/\.([a-z0-9]+)$/i) || [])[1];
+    var types = {
+      m4a:'audio/mp4', mp3:'audio/mpeg', wav:'audio/wav', aac:'audio/aac', qta:'audio/mp4',
+      caf:'audio/x-caf', ogg:'audio/ogg', wma:'audio/x-ms-wma', amr:'audio/amr',
+      mp4:'video/mp4', mov:'video/quicktime', m4v:'video/mp4', avi:'video/x-msvideo',
+      pdf:'application/pdf'
+    };
+    return types[(ext || '').toLowerCase()] || '';
+  }
+
   function niceSize(bytes) {
     return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
   }
@@ -648,7 +661,7 @@
 
     var status = document.getElementById(statusId);
     var btn    = input.previousElementSibling;
-    var mime   = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : '');
+    var mime   = file.type || guessType(file.name);
     var isPdfBox = targetFieldId === 'tf-pdfid';
 
     if (isPdfBox ? mime !== 'application/pdf' : !/^(audio|video)\//.test(mime)) {
