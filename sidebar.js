@@ -11,6 +11,16 @@
 
 (function () {
 
+  // ── TRANSLATE BUTTON ─────────────────────────────────────────
+  // Loads translate-button.js (the "中文 · Translate" button under the
+  // page heading) from the same folder as this sidebar.js file.
+  (function () {
+    var me = document.currentScript;
+    var tr = document.createElement('script');
+    tr.src = (me && me.src) ? me.src.replace(/sidebar\.js(\?.*)?$/, 'translate-button.js') : 'translate-button.js';
+    document.head.appendChild(tr);
+  })();
+
   // ── GOOGLE ANALYTICS ─────────────────────────────────────────
   // Loads Google's tracking script and starts it up, on every page
   // that includes sidebar.js. Replaces the same snippet Google gave
