@@ -3,12 +3,18 @@
    Bridgeman Downs Residents' Hub
    ============================================================
    Adds a "🌐 Translate" button under the page heading. Tapping it
-   shows a short list of languages; choosing one opens the same
-   page in Google Translate in that language.
+   shows a short list of languages; choosing one translates the
+   Hub into that language.
 
-   While a resident is reading a translated copy, an "← English"
-   button appears beside it so they can return to the normal Hub,
-   and the list lets them switch to another language.
+   HOW IT WORKS (plain English):
+   The translation happens on the Hub's own pages (bdrv.au), using
+   Google's free translation script. The chosen language is
+   remembered, so every Hub page the resident opens afterwards is
+   translated too — and all buttons, folders, searches and PIN
+   sign-ins keep working normally. An "← English" button appears
+   beside "Translate" to switch back.
+   Google's script is only loaded for residents who have chosen a
+   language; everyone else's pages are untouched.
 
    Loaded automatically by sidebar.js on every page that uses it.
    index.html (Home) loads it with its own <script> line.
@@ -33,33 +39,69 @@
   var ENGLISH_LABEL   = '← English';
   var HOME_SITE       = 'https://bdrv.au';
 
-  // Are we already looking at Google's translated copy of the page?
-  var onTranslatedCopy = /\.translate\.goog$/i.test(window.location.hostname);
+  // ── Remembering the chosen language ─────────────────────────
+  // Google's script reads a small browser note (a "cookie") called
+  // "googtrans" that says which language to show, e.g. /en/fr.
 
-  // Which language is showing now (only on a translated copy)
-  var currentLang = new URLSearchParams(window.location.search).get('_x_tr_tl') || '';
-
-  // Web address of the normal English page (strips Google's extra settings)
-  function englishUrl() {
-    if (!onTranslatedCopy) return window.location.href;
-    var params = new URLSearchParams(window.location.search);
-    Array.from(params.keys()).forEach(function (k) {
-      if (k.indexOf('_x_tr_') === 0) params.delete(k);
-    });
-    var query = params.toString();
-    return HOME_SITE + window.location.pathname + (query ? '?' + query : '') + window.location.hash;
+  function rootDomain() {
+    var parts = window.location.hostname.split('.');
+    return parts.length > 2 ? parts.slice(-2).join('.') : window.location.hostname;
   }
 
-  // Web address of this page translated into the chosen language
-  function translatedUrl(lang) {
-    return 'https://translate.google.com/translate?sl=en&tl=' + lang +
-           '&hl=en&u=' + encodeURIComponent(englishUrl());
+  function getChosenLang() {
+    var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^\/]*\/([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function setChosenLang(lang) {
+    var expire = lang ? '' : '; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    var value  = lang ? '/en/' + lang : '';
+    // Set (or clear) it both for this exact address and for the whole bdrv.au site
+    document.cookie = 'googtrans=' + value + '; path=/' + expire;
+    if (window.location.hostname.indexOf('.') !== -1) {
+      document.cookie = 'googtrans=' + value + '; path=/; domain=.' + rootDomain() + expire;
+      document.cookie = 'googtrans=' + value + '; path=/; domain=' + window.location.hostname + expire;
+    }
+  }
+
+  function chooseLanguage(lang) {
+    setChosenLang(lang);
+    window.location.reload();
+  }
+
+  // Someone who arrives on an old Google "translate.goog" copy of a page
+  // (e.g. from a bookmark) is sent back to the real Hub page.
+  if (/\.translate\.goog$/i.test(window.location.hostname)) {
+    var params = new URLSearchParams(window.location.search);
+    Array.from(params.keys()).forEach(function (k) { if (k.indexOf('_x_tr_') === 0) params.delete(k); });
+    var q = params.toString();
+    window.location.replace(HOME_SITE + window.location.pathname + (q ? '?' + q : '') +
+      window.location.hash);
+    return;
+  }
+
+  var currentLang = getChosenLang();
+
+  // ── Load Google's translation script (only if a language is chosen) ──
+  if (currentLang) {
+    window.hubGoogleTranslateInit = function () {
+      /* global google */
+      new google.translate.TranslateElement(
+        { pageLanguage: 'en', autoDisplay: false },
+        'hub-gt-element'
+      );
+    };
+    var gt = document.createElement('script');
+    gt.src = 'https://translate.google.com/translate_a/element.js?cb=hubGoogleTranslateInit';
+    document.head.appendChild(gt);
   }
 
   function addButton() {
     if (document.querySelector('.hub-translate')) return;   // already added
 
-    // Styling — matches the Hub's navy/gold/cream palette
+    // Styling — matches the Hub's navy/gold/cream palette.
+    // The second half hides Google's own grey bar and pop-ups, since
+    // our buttons do the same job.
     var style = document.createElement('style');
     style.textContent =
       '.hub-translate{ text-align:center; margin-top:10px; position:relative; }' +
@@ -74,20 +116,33 @@
       '.hub-translate .ht-menu a{ display:block; padding:9px 12px; border-radius:6px; color:#F6F2E7;' +
       '  text-decoration:none; font-size:16px; }' +
       '.hub-translate .ht-menu a:hover, .hub-translate .ht-menu a:focus{ background:#D4B860; color:#263746; }' +
-      '.hub-translate .ht-menu a.ht-current{ color:#D4B860; font-weight:700; }';
+      '.hub-translate .ht-menu a.ht-current{ color:#D4B860; font-weight:700; }' +
+      /* hide Google's banner, tooltip and highlight */
+      '#hub-gt-element, .goog-te-banner-frame, iframe.skiptranslate, #goog-gt-tt, .goog-te-balloon-frame,' +
+      '  .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf{ display:none !important; }' +
+      'body{ top:0 !important; }' +
+      '.goog-text-highlight{ background:none !important; box-shadow:none !important; }';
     document.head.appendChild(style);
+
+    // Hidden spot Google's script needs
+    if (!document.getElementById('hub-gt-element')) {
+      var gtDiv = document.createElement('div');
+      gtDiv.id = 'hub-gt-element';
+      document.body.appendChild(gtDiv);
+    }
 
     var box = document.createElement('div');
     box.className = 'hub-translate notranslate';   // "notranslate" keeps Google from translating the buttons
     box.setAttribute('translate', 'no');
 
-    // "← English" button, shown only on a translated copy
-    if (onTranslatedCopy) {
-      var back = document.createElement('a');
+    // "← English" button, shown only while a language is chosen
+    if (currentLang) {
+      var back = document.createElement('button');
+      back.type = 'button';
       back.className = 'ht-btn';
-      back.href = englishUrl();
       back.textContent = ENGLISH_LABEL;
       back.title = 'Return to the English Hub';
+      back.addEventListener('click', function () { chooseLanguage(''); });
       box.appendChild(back);
     }
 
@@ -103,12 +158,12 @@
     menu.className = 'ht-menu';
     LANGUAGES.forEach(function (lang) {
       var a = document.createElement('a');
-      a.href = translatedUrl(lang[0]);
+      a.href = '#';
       a.textContent = lang[1];
       if (lang[0] === currentLang) { a.className = 'ht-current'; a.textContent += '  ✓'; }
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        window.location.href = translatedUrl(lang[0]);   // worked out at click time, so it includes the current section
+        chooseLanguage(lang[0]);
       });
       menu.appendChild(a);
     });
@@ -134,6 +189,7 @@
     } else {
       box.style.cssText = 'position:fixed; top:10px; right:10px; z-index:9999; margin:0;';
       btn.style.background = '#263746';
+      if (back) back.style.background = '#263746';
       menu.style.left = 'auto'; menu.style.right = '0'; menu.style.transform = 'none';
       document.body.appendChild(box);
     }
