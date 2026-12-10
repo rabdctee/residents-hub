@@ -131,6 +131,11 @@
       document.body.appendChild(gtDiv);
     }
 
+    // Some pages (e.g. view-document.html) have their own Translate button.
+    // They set HUB_TRANSLATE_NO_BUTTON so the page is still translated,
+    // but this button isn't added.
+    if (window.HUB_TRANSLATE_NO_BUTTON) return;
+
     var box = document.createElement('div');
     box.className = 'hub-translate notranslate';   // "notranslate" keeps Google from translating the buttons
     box.setAttribute('translate', 'no');

@@ -104,6 +104,24 @@
       min-height:0;
     }
 
+    /* Translate instructions panel (hidden until the Translate button is pressed) */
+    .translate-help {
+      display:none;
+      background:var(--hub-navy-panel);
+      border-bottom:2px solid var(--hub-gold);
+      padding:14px 20px;
+      font-size:0.95em;
+      color:var(--hub-cream);
+      flex-shrink:0;
+      line-height:1.5;
+    }
+    .translate-help.open { display:block; }
+    .translate-help h3 { color:var(--hub-gold); font-size:1.05em; margin:0 0 6px; }
+    .translate-help ol { margin:6px 0 8px 22px; padding:0; }
+    .translate-help a { color:var(--hub-gold); font-weight:700; }
+    .translate-help .th-close { float:right; background:none; border:none; color:var(--hub-cream);
+      font-size:1.3em; cursor:pointer; line-height:1; }
+
     .error-msg {
       display:none;
       padding:40px 20px;
@@ -128,12 +146,28 @@
     </div>
     <div class="btn-group">
       <button class="print-btn" onclick="printDocument()">🖨️ Print</button>
+      <button class="print-btn" onclick="translateDocument()">🌐 Translate</button>
       <button class="back-btn" onclick="goBack()">← Back</button>
     </div>
   </div>
 
   <div class="info-bar">
     💡 This document is read-only. To <strong>print</strong>: click the Print button, then click the print icon (🖨️) in the Google page that opens. Click <strong>Back</strong> to return to the Residents Hub.
+  </div>
+
+  <div class="translate-help" id="translateHelp">
+    <button class="th-close" onclick="document.getElementById('translateHelp').classList.remove('open')" title="Close">✕</button>
+    <h3>🌐 Translate this document</h3>
+    Google Translate has opened in a new tab. Then:
+    <ol>
+      <li><a href="#" id="thDownload" target="_blank">Click here to download this document</a> to your computer.</li>
+      <li>In the Google Translate tab, click <strong>Browse your files</strong>.</li>
+      <li>Open your <strong>Downloads</strong> folder and choose this document.</li>
+      <li>Check your language is selected on the right, then click <strong>Translate</strong>.</li>
+      <li>Click <strong>Open translation</strong> or <strong>Download translation</strong> to read it.</li>
+    </ol>
+    No new tab? <a href="#" id="thTranslate" target="_blank">Open Google Translate</a><br>
+    📱 <strong>On a phone or tablet:</strong> open the <strong>Google Translate app</strong>, tap <strong>Camera</strong>, and point it at this page.
   </div>
 
   <iframe
@@ -168,6 +202,24 @@
     }
   }
 
+  // Translate the document — Google can't translate a document shown inside
+  // this page, so this opens Google Translate's "Documents" tab in a new
+  // tab and shows step-by-step help (with a download link) on screen.
+  function translateDocument() {
+    if (!fileId) return;
+    // Language the resident chose with the Hub's Translate button, if any
+    var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^\/]*\/([^;]+)/);
+    var lang = m ? decodeURIComponent(m[1]) : '';
+    var gtUrl = 'https://translate.google.com/?sl=en' + (lang ? '&tl=' + lang : '') + '&op=docs';
+    var dlUrl = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(fileId);
+
+    document.getElementById('thDownload').href  = dlUrl;
+    document.getElementById('thTranslate').href = gtUrl;
+    document.getElementById('translateHelp').classList.add('open');
+
+    window.open(gtUrl, '_blank');          // Google Translate, Documents tab
+  }
+
   (function() {
     // Parse URL parameters
     function getParam(name) {
@@ -198,5 +250,9 @@
   })();
 </script>
 
+<!-- Translates this page's buttons and help text for residents who chose a language
+     with the Hub's Translate button (its own button isn't shown here) -->
+<script>window.HUB_TRANSLATE_NO_BUTTON = true;</script>
+<script src="translate-button.js"></script>
 </body>
 </html>
