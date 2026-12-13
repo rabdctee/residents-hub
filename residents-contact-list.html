@@ -223,6 +223,26 @@
     color: var(--muted);
     font-size: 0.8rem;
   }
+
+  /* ── PRINTING: black on white to save ink, no buttons or search box ── */
+  @media print {
+    @page { margin: 12mm; }
+    body { background: white; color: black; min-height: 0; }
+    .no-print, .search-wrap { display: none !important; }
+    header { background: none; color: black; padding: 0 0 10px; border-bottom: 2px solid black; }
+    header p { opacity: 1; }
+    .header-badge { background: none; border: 1px solid black; color: black; }
+    .container { max-width: none; padding: 12px 0; }
+    .table-wrap { background: white; box-shadow: none; border-radius: 0; overflow: visible; }
+    thead { display: table-header-group; }   /* repeat column headings on every page */
+    thead th { background: #e6e6e6; color: black; padding: 8px 10px; }
+    tbody tr { border-bottom: 1px solid #999; page-break-inside: avoid; }
+    tbody tr:nth-child(even) { background: #f3f3f3; }
+    td { padding: 7px 10px; color: black; }
+    td.unit, td.phone, td.notes { color: black; }
+    footer { color: black; padding: 12px 0 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
@@ -238,7 +258,8 @@
       <p id="rcl-date" style="font-size:0.78em;opacity:0.7;margin-top:3px;"></p>
     </div>
     <div style="display:flex;gap:10px;align-items:center;">
-      <button onclick="history.back()" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:white;padding:8px 18px;border-radius:20px;font-size:0.85rem;cursor:pointer;">← Back</button>
+      <button class="no-print" onclick="history.back()" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:white;padding:8px 18px;border-radius:20px;font-size:0.85rem;cursor:pointer;">← Back</button>
+      <button class="no-print" onclick="window.print()" style="background:var(--gold);border:1px solid var(--gold);color:var(--navy);font-weight:600;padding:8px 18px;border-radius:20px;font-size:0.85rem;cursor:pointer;">🖨️ Print</button>
       <div class="header-badge" id="last-updated">Loading…</div>
     </div>
   </header>
