@@ -1400,6 +1400,18 @@ if (month === 2 && day === 17) {
 })();
 </script>
     
+<!-- ZILLMERE DONATION APPEAL (Home page) — hides itself from Wed 16 Dec 2026.
+     The same appeal also sits at the top of the Events page. Safe to delete
+     both blocks (and the little script after the Events one) once it's over. -->
+<div class="donate-appeal" style="display:none;background:rgba(201,164,74,0.12);border:2px solid #C9A44A;border-radius:8px;padding:14px 18px;margin-bottom:18px;">
+  <div style="color:#D4B860;font-weight:700;font-size:1.05em;margin-bottom:6px;">🎁 Final days to donate!</div>
+  <div style="color:#F6F2E7;font-size:0.92em;line-height:1.6;">
+    Thanks to your generosity we now have five 50 litre containers of goods donated for the Zillmere Community Centre. Can we fill a sixth one by <strong style="color:#D4B860;">Tuesday evening 15 December</strong>?
+    Items can be left in the tub beside the Christmas tree in The Manor.
+    (The Centre has asked that we drop off the donations on Wednesday 16th December to give them time to sort and distribute before Christmas.)
+  </div>
+</div>
+
 <!-- MANUAL FALLBACK ANNOUNCEMENTS -->
 
 <!-- PALETTE ROLLOUT NOTICE — delete this whole <div class="announcement">...</div> block once the rollout is finished and residents have had a few weeks to see it. Nothing else on the page depends on it. -->
@@ -1704,6 +1716,25 @@ For Manor events use the sign-up sheets in the Manor.
 })();
 </script>
 	
+<!-- ZILLMERE DONATION APPEAL (Events page) — same text as the Home page box -->
+<div class="donate-appeal" style="display:none;background:rgba(201,164,74,0.12);border:2px solid #C9A44A;border-radius:8px;padding:14px 18px;margin-bottom:25px;">
+  <div style="color:#D4B860;font-weight:700;font-size:1.05em;margin-bottom:6px;">🎁 Final days to donate!</div>
+  <div style="color:#F6F2E7;font-size:0.92em;line-height:1.6;">
+    Thanks to your generosity we now have five 50 litre containers of goods donated for the Zillmere Community Centre. Can we fill a sixth one by <strong style="color:#D4B860;">Tuesday evening 15 December</strong>?
+    Items can be left in the tub beside the Christmas tree in The Manor.
+    (The Centre has asked that we drop off the donations on Wednesday 16th December to give them time to sort and distribute before Christmas.)
+  </div>
+</div>
+<script>
+// Show both donation boxes until the end of Tuesday 15 December 2026,
+// then they stay hidden by themselves.
+(function () {
+  if (new Date() < new Date(2026, 11, 16)) {   // months count from 0, so 11 = December
+    document.querySelectorAll('.donate-appeal').forEach(function (el) { el.style.display = 'block'; });
+  }
+})();
+</script>
+
 <!-- Stand-alone flyers (added in Manage Events as "Stand-alone flyer"). Hidden when there are none. -->
 <div id="flyersSection" style="display:none;margin-bottom:25px;"></div>
 
