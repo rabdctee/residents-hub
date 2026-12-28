@@ -1464,20 +1464,117 @@ if (month === 2 && day === 17) {
 
 <script>
 function loadWeather() {
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=-27.35&longitude=153.03&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Australia/Brisbane')
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=-27.35&longitude=153.03&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,wind_gusts_10m_max&timezone=Australia/Brisbane')
         .then(r => r.json())
         .then(d => {
             const codes = {0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Foggy',51:'Drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Showers',95:'Storms'};
             document.getElementById('weather-temp').textContent = Math.round(d.current.temperature_2m) + '°C';
             document.getElementById('weather-desc').textContent = codes[d.current.weather_code] || 'Partly cloudy';
             document.getElementById('weather-minmax').textContent = Math.round(d.daily.temperature_2m_min[0]) + '° | ' + Math.round(d.daily.temperature_2m_max[0]) + '°';
+            if (typeof showSafetyTip === 'function') showSafetyTip(d);   // Safety Tip of the Day (below)
         })
-        .catch(() => document.getElementById('weather-desc').textContent = 'Unavailable');
+        .catch(() => {
+            document.getElementById('weather-desc').textContent = 'Unavailable';
+            if (typeof showSafetyTip === 'function') showSafetyTip(null);   // weather down: show an everyday tip
+        });
 }
 document.addEventListener('DOMContentLoaded', loadWeather);
 setInterval(loadWeather, 1800000);
 </script>
-    
+
+<!-- ============================================================
+     SAFETY TIP OF THE DAY
+     Tips live in safety-tips.txt (same folder as this page), one per line:
+         category|Heading|Tip text|Source
+     Categories: heat, storm, rain, wind, cold, everyday
+     Today's weather decides the category; the date decides which tip in
+     that category, so everyone sees the same tip all day.
+     To change WHEN a weather tip appears, adjust SAFETY_LIMITS below.
+     If safety-tips.txt is missing, this box simply stays hidden.
+     ============================================================ -->
+<div class="sidebar-widget" id="safetyTipBox" style="display:none;border-left:4px solid var(--hub-gold);">
+  <div class="widget-title" style="margin-bottom:6px;">🛡️ Safety Tip of the Day</div>
+  <div id="safetyTipReason" style="font-size:0.75em;color:var(--hub-cream);opacity:0.7;margin-bottom:8px;"></div>
+  <div id="safetyTipHeading" style="font-weight:700;color:var(--hub-gold);font-size:0.95em;margin-bottom:4px;"></div>
+  <div id="safetyTipText" style="font-size:0.9em;line-height:1.55;color:var(--hub-cream);"></div>
+  <div id="safetyTipSource" style="font-size:0.72em;color:var(--hub-cream);opacity:0.6;margin-top:8px;"></div>
+</div>
+
+<script>
+var SAFETY_LIMITS = {
+  hotDay:    32,   // today's top temperature (°C) at or above this → heat tip
+  heavyRain: 25,   // today's expected rain (mm) at or above this → rain/flood tip
+  windGust:  60,   // strongest gust (km/h) at or above this → wind tip
+  coldNight: 8     // overnight low (°C) at or below this → cold-weather tip
+};
+
+var safetyTipsCache = null;   // tips file is read once, then reused
+
+function pickSafetyCategory(d) {
+  if (!d || !d.daily) return { cat: 'everyday', reason: '' };
+  var code  = d.daily.weather_code ? d.daily.weather_code[0] : null;
+  var maxT  = d.daily.temperature_2m_max[0];
+  var minT  = d.daily.temperature_2m_min[0];
+  var rain  = d.daily.precipitation_sum ? d.daily.precipitation_sum[0] : 0;
+  var gusts = d.daily.wind_gusts_10m_max ? d.daily.wind_gusts_10m_max[0] : 0;
+
+  // Most serious first: storms, then heat, rain, wind, cold
+  if (code === 95 || code === 96 || code === 99)
+    return { cat: 'storm', reason: '⛈️ Storms are forecast for today' };
+  if (maxT >= SAFETY_LIMITS.hotDay)
+    return { cat: 'heat',  reason: '🌡️ Hot day today — up to ' + Math.round(maxT) + '°' };
+  if (rain >= SAFETY_LIMITS.heavyRain || code === 65 || code === 82)
+    return { cat: 'rain',  reason: '🌧️ Heavy rain is forecast for today' };
+  if (gusts >= SAFETY_LIMITS.windGust)
+    return { cat: 'wind',  reason: '💨 Strong winds forecast — gusts to ' + Math.round(gusts) + ' km/h' };
+  if (minT <= SAFETY_LIMITS.coldNight)
+    return { cat: 'cold',  reason: '🥶 Cold start today — down to ' + Math.round(minT) + '°' };
+  return { cat: 'everyday', reason: '' };
+}
+
+function showSafetyTip(d) {
+  var load = safetyTipsCache
+    ? Promise.resolve(safetyTipsCache)
+    : fetch('safety-tips.txt?t=' + Date.now()).then(function (r) {
+        if (!r.ok) throw new Error('no tips file');
+        return r.text();
+      }).then(function (txt) {
+        var tips = {};
+        txt.split('\n').forEach(function (line) {
+          line = line.trim();
+          if (!line || line.charAt(0) === '#') return;
+          var p = line.split('|');
+          if (p.length < 3) return;
+          var cat = p[0].trim().toLowerCase();
+          (tips[cat] = tips[cat] || []).push({
+            heading: p[1].trim(), text: p[2].trim(), source: (p[3] || '').trim()
+          });
+        });
+        safetyTipsCache = tips;
+        return tips;
+      });
+
+  load.then(function (tips) {
+    var pick = pickSafetyCategory(d);
+    var pool = tips[pick.cat];
+    if (!pool || !pool.length) { pick = { cat: 'everyday', reason: '' }; pool = tips.everyday; }
+    if (!pool || !pool.length) return;   // nothing to show
+
+    // Same tip for everyone all day; moves to the next tip tomorrow
+    var now = new Date();
+    var dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    var tip = pool[dayNumber % pool.length];
+
+    document.getElementById('safetyTipReason').textContent  = pick.reason;
+    document.getElementById('safetyTipReason').style.display = pick.reason ? 'block' : 'none';
+    document.getElementById('safetyTipHeading').textContent = tip.heading;
+    document.getElementById('safetyTipText').textContent    = tip.text;
+    document.getElementById('safetyTipSource').textContent  = tip.source ? 'Source: ' + tip.source : '';
+    document.getElementById('safetyTipBox').style.display   = 'block';
+  }).catch(function () { /* no tips file — box stays hidden */ });
+}
+</script>
+
 <div class="sidebar-widget">
 <div class="widget-title">🗓️ Upcoming Events</div>
 <div id="upcomingEventsList"><div class="event-item" style="color:var(--hub-cream);opacity:0.5;font-style:italic;font-size:0.85em;">Loading events…</div></div>

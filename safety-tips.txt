@@ -1,0 +1,44 @@
+# SAFETY TIP OF THE DAY — tips for the Home page
+# One tip per line:   category|Heading|Tip text|Source
+# Categories: heat, storm, rain, wind, cold, everyday
+# Lines starting with # are notes and are ignored. Don't use the | character inside a tip.
+# Add as many tips as you like to any category — the Hub rotates through them day by day.
+
+# ---- HOT DAYS ----
+heat|Drink before you're thirsty|Sip water regularly through the day, even if you don't feel thirsty. Thirst is a late warning sign. If your doctor limits your fluids, ask them what's right for you in hot weather.|Queensland Health
+heat|Stay cool in the hottest hours|Try to stay indoors between about 11am and 3pm. Close curtains and blinds early to keep the heat out, and use a fan or air conditioning if you have it.|Queensland Health
+heat|Know the warning signs|Dizziness, headache, nausea, heavy sweating or feeling confused can mean your body is overheating. Move somewhere cool, sip water and rest. If someone collapses or is confused, call 000.|Queensland Health
+heat|Check on a neighbour|Hot days are hardest on people living alone. A quick knock on the door or phone call to a neighbour can make a real difference.|Queensland Health
+heat|Medicines and heat|Some medicines can affect how your body copes with heat. If you're unsure about yours, ask your pharmacist or doctor. Store medicines somewhere cool, not in a hot car.|Queensland Health
+
+# ---- STORMS ----
+storm|Get ready before the storm|Tie down or bring inside loose outdoor items such as pot plants, chairs and bins. Charge your phone and keep a torch handy in case the power goes out.|Queensland SES
+storm|Stay inside during the storm|Keep away from windows and don't shelter under trees. Unplug computers and TVs if you can do so safely before the storm arrives.|Queensland SES
+storm|Fallen powerlines|Always assume a fallen powerline is live. Stay well clear (at least 8 metres) and call Energex on 13 19 62.|Energex
+storm|Need help after a storm?|For storm damage such as a leaking roof or a fallen tree, call the SES on 132 500. In a life-threatening emergency, call 000.|Queensland SES
+
+# ---- HEAVY RAIN ----
+rain|If it's flooded, forget it|Never drive, walk or ride through floodwater. Even shallow, fast-moving water can sweep a car away.|Queensland Government
+rain|Watch your step|Paths, driveways and tiled areas get slippery in the rain. Wear shoes with good grip and take it slowly.|
+rain|Leave plenty of time|If you must go out in heavy rain, allow extra time, turn your headlights on and keep well back from the car in front.|
+
+# ---- STRONG WINDS ----
+wind|Secure loose items|Bring in or tie down anything that could blow around: outdoor furniture, pot plants, umbrellas and bins.|Queensland SES
+wind|Take care outdoors|Strong gusts can catch a door or knock you off balance. Hold rails, keep doors under control and put off walks until the wind drops.|
+
+# ---- COLD MORNINGS ----
+cold|Heaters need space|Keep heaters at least a metre away from curtains, bedding and furniture. Switch them off when you leave the room or go to bed.|
+cold|Warm layers|Several light layers keep you warmer than one heavy jumper. A warm drink and a blanket over the knees help on cold mornings.|
+cold|Check your smoke alarm|Heaters and electric blankets get more use in winter. Make sure your smoke alarm is working. Ask maintenance if you're not sure how to test it.|
+
+# ---- EVERYDAY (shown on ordinary days) ----
+everyday|In an emergency|Call 000, or press your emergency alarm. Don't ring the Village Office in an emergency.|BDRV Residents Committee
+everyday|Hang up on pressure|Scammers often pretend to be from your bank, Medicare, myGov or a delivery company and push you to act quickly. Hang up and call the organisation back on a number you find yourself.|Scamwatch
+everyday|Never share codes|No genuine bank or government agency will ask you for a one-time code, PIN or password. If someone asks, it's a scam.|Scamwatch
+everyday|Light the way at night|A night light between the bedroom and bathroom helps prevent falls. Keep the path clear of rugs, cords and clutter.|
+everyday|Take a moment when standing|If you feel light-headed when you stand up, sit on the edge of the bed for a moment before getting to your feet.|
+everyday|Keep a medicines list|Keep an up-to-date list of your medicines in your wallet or on your fridge. It helps paramedics and doctors in an emergency.|
+everyday|Sun protection|Queensland sun is strong all year round. Wear a hat, sunglasses and sunscreen when you're outdoors, even on cloudy days.|Cancer Council Queensland
+everyday|Lock up when you go out|Lock doors and windows when you go out, even for a short walk around the village.|
+everyday|Stay steady on your feet|Gentle regular exercise improves balance and helps prevent falls. Check the village activities list for exercise and walking groups.|
+everyday|Know your exits|Take a moment to check the nearest exits whenever you're in a building for an event, including the Manor and Melody Ridge Centre.|
