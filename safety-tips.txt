@@ -42,3 +42,5 @@ everyday|Sun protection|Queensland sun is strong all year round. Wear a hat, sun
 everyday|Lock up when you go out|Lock doors and windows when you go out, even for a short walk around the village.|
 everyday|Stay steady on your feet|Gentle regular exercise improves balance and helps prevent falls. Check the village activities list for exercise and walking groups.|
 everyday|Know your exits|Take a moment to check the nearest exits whenever you're in a building for an event, including the Manor and Melody Ridge Centre.|
+everyday|Maintenance problem in your unit?|Between 8am and 4pm, report it to Reception so a work order can be raised (contractors can't attend without one). Outside those hours, press your Tunstall alarm and Tunstall will make the necessary arrangements for you.|
+everyday|Problem in a common area?|Between 8am and 4pm, report it to Reception. Outside those hours, report it to the Carer on duty, who will let the Community Manager know and take action as necessary.|
