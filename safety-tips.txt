@@ -29,18 +29,18 @@ wind|Take care outdoors|Strong gusts can catch a door or knock you off balance. 
 # ---- COLD MORNINGS ----
 cold|Heaters need space|Keep heaters at least a metre away from curtains, bedding and furniture. Switch them off when you leave the room or go to bed.|
 cold|Warm layers|Several light layers keep you warmer than one heavy jumper. A warm drink and a blanket over the knees help on cold mornings.|
-cold|Check your smoke alarm|Heaters and electric blankets get more use in winter. Make sure your smoke alarm is working. Ask maintenance if you're not sure how to test it.|
+cold|Check your Heaters and electric blankets. Ask at Reception if you're not sure.|
 
 # ---- EVERYDAY (shown on ordinary days) ----
-everyday|In an emergency|Call 000, or press your emergency alarm. Don't ring the Village Office in an emergency.|BDRV Residents Committee
-everyday|Hang up on pressure|Scammers often pretend to be from your bank, Medicare, myGov or a delivery company and push you to act quickly. Hang up and call the organisation back on a number you find yourself.|Scamwatch
+everyday|In an emergency|Call 000, or press your emergency alarm. Don't ring Reception in an emergency.|
+everyday|Hang up when unsure|Scammers often pretend to be from your bank, Medicare, myGov or a delivery company and push you to act quickly. Hang up and call the organisation back on a number you find yourself.|Scamwatch
 everyday|Never share codes|No genuine bank or government agency will ask you for a one-time code, PIN or password. If someone asks, it's a scam.|Scamwatch
 everyday|Light the way at night|A night light between the bedroom and bathroom helps prevent falls. Keep the path clear of rugs, cords and clutter.|
 everyday|Take a moment when standing|If you feel light-headed when you stand up, sit on the edge of the bed for a moment before getting to your feet.|
 everyday|Keep a medicines list|Keep an up-to-date list of your medicines in your wallet or on your fridge. It helps paramedics and doctors in an emergency.|
 everyday|Sun protection|Queensland sun is strong all year round. Wear a hat, sunglasses and sunscreen when you're outdoors, even on cloudy days.|Cancer Council Queensland
 everyday|Lock up when you go out|Lock doors and windows when you go out, even for a short walk around the village.|
-everyday|Stay steady on your feet|Gentle regular exercise improves balance and helps prevent falls. Check the village activities list for exercise and walking groups.|
+everyday|Stay steady on your feet|Gentle regular exercise improves balance and helps prevent falls. Check the activities list for exercise and walking groups.|
 everyday|Know your exits|Take a moment to check the nearest exits whenever you're in a building for an event, including the Manor and Melody Ridge Centre.|
 everyday|Maintenance problem in your unit?|Between 8am and 4pm, report it to Reception so a work order can be raised (contractors can't attend without one). Outside those hours, press your Tunstall alarm and Tunstall will make the necessary arrangements for you.|
 everyday|Problem in a common area?|Between 8am and 4pm, report it to Reception. Outside those hours, report it to the Carer on duty, who will let the Community Manager know and take action as necessary.|
