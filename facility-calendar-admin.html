@@ -181,6 +181,20 @@
   </div>
 
   <div class="panel">
+    <h2>🏠 Bulk Change Venue</h2>
+    <div class="sync-desc" style="max-width:none;margin-bottom:12px;">Move every session of one activity from one venue to another, from a chosen date onwards (e.g. Carpet Bowls from Fountain Court to the MRC). You'll see a preview first, and nothing changes until you press Apply.</div>
+    <div class="form-grid">
+      <div class="full"><label>Activity (exactly as shown in the list)</label><input type="text" id="bulk-activity" list="dl-activity" placeholder="e.g. Carpet Bowls"></div>
+      <div><label>Currently at (venue)</label><input type="text" id="bulk-from-venue" list="dl-venue" placeholder="e.g. Fountain Court"></div>
+      <div><label>Move to (venue)</label><input type="text" id="bulk-to-venue" list="dl-venue" placeholder="e.g. MRC"></div>
+      <div><label>From date</label><input type="date" id="bulk-from-date"></div>
+      <div><label>Up to date (optional)</label><input type="date" id="bulk-to-date"></div>
+    </div>
+    <button class="btn btn-navy" onclick="bulkPreview()">🔍 Preview changes</button>
+    <div id="bulk-results" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="panel">
     <h2>⚠️ Clash Check</h2>
     <div class="sync-row">
       <button class="btn btn-navy" onclick="runClashCheck()">⚠️ Check for clashes</button>
@@ -838,6 +852,82 @@ function runGenerateNext() {
     showStatus(res.message, "ok");
     loadRows();
   }).catch(err => showStatus("Couldn't reach the calendar service: " + err, "err"));
+}
+
+// ── Bulk change of venue ──
+let bulkPlan = [];
+
+function bulkMatches() {
+  const act = normName(document.getElementById("bulk-activity").value);
+  const fromV = normName(document.getElementById("bulk-from-venue").value);
+  const fromD = document.getElementById("bulk-from-date").value;
+  const toD = document.getElementById("bulk-to-date").value;
+  return allRows.filter(r =>
+    normName(r.activity) === act && normName(r.venue) === fromV &&
+    r.date >= fromD && (!toD || r.date <= toD)
+  ).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+
+function bulkPreview() {
+  const box = document.getElementById("bulk-results");
+  const act = document.getElementById("bulk-activity").value.trim();
+  const fromV = document.getElementById("bulk-from-venue").value.trim();
+  const toV = document.getElementById("bulk-to-venue").value.trim();
+  const fromD = document.getElementById("bulk-from-date").value;
+  const toD = document.getElementById("bulk-to-date").value;
+  if (!act || !fromV || !toV || !fromD) { showStatus("Please fill in the activity, both venues and the From date.", "err"); return; }
+  if (normName(fromV) === normName(toV)) { showStatus("The two venues are the same — nothing to change.", "err"); return; }
+  if (toD && toD < fromD) { showStatus("The 'Up to' date is before the 'From' date.", "err"); return; }
+
+  bulkPlan = bulkMatches();
+  if (!bulkPlan.length) {
+    box.innerHTML = '<div class="clash-item">No sessions of "' + esc(act) + '" at "' + esc(fromV) + '" found from that date. Check the spelling against the list below (try searching for it).</div>';
+    return;
+  }
+  let clashCount = 0;
+  const lines = bulkPlan.map(r => {
+    const moved = Object.assign({}, r, { venue: toV });
+    const cl = clashesFor(moved, r.id);
+    if (cl.length) clashCount++;
+    return "<li>" + esc(shortDate(r.date)) + " " + esc(r.date.slice(0, 4)) + " — " + esc(r.time) +
+      (cl.length ? ' <span style="color:#a12b2b;font-weight:700;">⚠️ clashes with ' + cl.map(o => esc(o.activity) + " (" + esc(spanLabel(o)) + ")").join(", ") + "</span>" : "") + "</li>";
+  });
+  box.innerHTML =
+    '<div style="font-weight:700;color:#1F4E79;margin-bottom:6px;">' + bulkPlan.length + " session" + (bulkPlan.length === 1 ? "" : "s") +
+    " of " + esc(act) + " will move from " + esc(fromV) + " to " + esc(toV) + ":</div>" +
+    (clashCount ? '<div style="color:#a12b2b;margin-bottom:6px;">⚠️ ' + clashCount + " of them clash with something already booked at " + esc(toV) + ". You can still apply, then fix those afterwards with the Clash Check.</div>" : "") +
+    '<ul style="margin:6px 0 12px 20px;max-height:260px;overflow:auto;">' + lines.join("") + "</ul>" +
+    '<button class="btn btn-green" onclick="bulkApply()">✅ Apply — move these ' + bulkPlan.length + '</button> ' +
+    '<button class="btn btn-navy" onclick="document.getElementById(\'bulk-results\').innerHTML=\'\';bulkPlan=[];">Cancel</button>';
+}
+
+async function bulkApply() {
+  const toV = document.getElementById("bulk-to-venue").value.trim();
+  const box = document.getElementById("bulk-results");
+  const plan = bulkPlan.slice();
+  if (!plan.length || !toV) return;
+  let done = 0;
+  for (const r of plan) {
+    showStatus("Moving session " + (done + 1) + " of " + plan.length + " (" + shortDate(r.date) + ")… please keep this page open.", "busy");
+    try {
+      const res = await apiPost("update", {
+        id: r.id, date: r.date, time: r.time, duration: r.duration,
+        activity: r.activity, venue: toV, contact: r.contact
+      });
+      if (!res.success) { showStatus("Stopped after " + done + " of " + plan.length + " — couldn't change " + shortDate(r.date) + ": " + res.error, "err"); break; }
+      r.venue = toV; // keep the local list in step so clash checks stay accurate
+      done++;
+    } catch (err) {
+      showStatus("Stopped after " + done + " of " + plan.length + " — couldn't reach the calendar service: " + err, "err");
+      break;
+    }
+  }
+  if (done === plan.length) {
+    showStatus("Done — " + done + " session" + (done === 1 ? "" : "s") + " moved to " + toV + " and the calendar has been updated.", "ok");
+    box.innerHTML = "";
+    bulkPlan = [];
+  }
+  loadRows();
 }
 
 // ── Sign in with a personal PIN (hub-pin.js), then load the calendar ──
