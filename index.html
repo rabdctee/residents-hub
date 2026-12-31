@@ -1695,6 +1695,13 @@ We're always looking to improve! If you have ideas or feedback about this websit
 <div id="newsletter-browser">
 
   <div class="folder-section">
+    <button class="folder-toggle" onclick="toggleMeetingFolder('nl-2027', this)">📰 2027 Newsletters</button>
+    <div id="nl-2027" class="folder-contents" style="display:none;">
+      <ul class="doc-list" id="nl-2027-files"></ul>
+    </div>
+  </div>
+
+  <div class="folder-section">
     <button class="folder-toggle" onclick="toggleMeetingFolder('nl-2026', this)">📰 2026 Newsletters</button>
     <div id="nl-2026" class="folder-contents" style="display:none;">
       <ul class="doc-list" id="nl-2026-files"></ul>
@@ -1712,6 +1719,9 @@ We're always looking to improve! If you have ideas or feedback about this websit
 // This runs after the main script has loaded
 document.addEventListener('DOMContentLoaded', function() {
   if (typeof MEETING_FILES !== 'undefined') { 
+MEETING_FILES['nl-2027'] = [
+	{ name: 'January 2027 - Bridgeman Times', url: 'https://bdrv.au/bridgeman-times-january-2027.html' }
+];
 MEETING_FILES['nl-2026'] = [
   	{ name: 'November 2026 - Bridgeman Times', url: 'https://bdrv.au/bridgeman-times-november-2026.html' },
 	{ name: 'October 2026 - Bridgeman Times', url: 'https://bdrv.au/bridgeman-times-october-2026.html' },
