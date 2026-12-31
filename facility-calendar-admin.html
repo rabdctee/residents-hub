@@ -924,8 +924,10 @@ async function bulkApply() {
   }
   if (done === plan.length) {
     showStatus("Done — " + done + " session" + (done === 1 ? "" : "s") + " moved to " + toV + " and the calendar has been updated.", "ok");
-    box.innerHTML = "";
+    box.innerHTML = '<div class="clash-none">✅ Done — ' + done + " session" + (done === 1 ? "" : "s") + " moved to " + esc(toV) + " and the calendar has been updated.</div>";
     bulkPlan = [];
+  } else {
+    box.innerHTML = '<div class="clash-item">⚠️ Only ' + done + " of " + plan.length + " were moved. Press Preview again to see what is left, then Apply.</div>";
   }
   loadRows();
 }
