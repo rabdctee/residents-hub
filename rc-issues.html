@@ -110,6 +110,18 @@
   .s-onhold     { background: var(--amber-bg);  color: var(--amber-text); border-color: var(--amber-border); }
   .s-notstarted { background: var(--gray-bg);   color: var(--gray-text);  border-color: var(--gray-border); }
 
+  /* ── Priority ── */
+  .pri-chip { display: inline-block; font-size: 0.72em; font-weight: 700; padding: 2px 10px; border-radius: 20px; border: 1.5px solid; margin: 1px 0 3px; }
+  .pri-Urgent    { background: #fdecea; color: #a12a1e; border-color: #c0392b; }
+  .pri-Important { background: #fff3cd; color: #7a5200; border-color: #e0a800; }
+  .pri-box { margin-top: 12px; padding-top: 12px; border-top: 2px dashed var(--border); }
+  .pri-box p { font-size: 0.78em; color: var(--muted); margin: 4px 0 8px; }
+  .pri-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem; }
+  .btn-priority { margin-top: 8px; padding: 8px 18px; background: var(--navy); color: white; border: none; border-radius: 6px; font-family: inherit; font-size: 0.82em; font-weight: 700; cursor: pointer; }
+  .btn-priority:disabled { background: #aaa; cursor: not-allowed; }
+  .pri-msg { font-size: 0.82em; font-weight: 700; margin-top: 8px; }
+  @media(max-width:640px){ .pri-grid { grid-template-columns: 1fr; } }
+
   /* ── Inline edit panel ── */
   .issue-edit { display: none; padding: 12px 16px 16px; background: #f8fbff; border-top: 1px solid var(--border); }
   .issue-row.editing .issue-edit { display: block; }
@@ -241,6 +253,8 @@
   <button class="filter-btn" data-filter="In Progress">🔄 Being worked on</button>
   <button class="filter-btn" data-filter="Not Started">📋 Waiting to start</button>
   <button class="filter-btn" data-filter="On Hold">⏸ On hold</button>
+  <button class="filter-btn" data-filter="Urgent">🔴 Urgent</button>
+  <button class="filter-btn" data-filter="Important">🟠 Important</button>
   <div class="search-wrap">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <circle cx="6.5" cy="6.5" r="4.5" stroke="#1F4E79" stroke-width="1.5"/>
@@ -315,6 +329,21 @@ function formatNotes(notes) {
   }).join("");
 }
 
+// ── PRIORITY HELPERS ──────────────────────────────────────────────────────────
+// Column H of the sheet. Blank means Routine. Only open issues show a priority.
+const PRIORITY_ORDER = ["Urgent", "Important", "Routine"];
+const PRIORITY_ICON  = { Urgent: "🔴", Important: "🟠", Routine: "⚪" };
+function cleanPriority(p) {
+  const s = (p || "").trim().toLowerCase();
+  return PRIORITY_ORDER.find(x => x.toLowerCase() === s) || "Routine";
+}
+function openPriority(issue) { return issue.status === "Completed" ? "" : issue.priority; }
+function priorityRank(issue) { return PRIORITY_ORDER.indexOf(openPriority(issue) || "Routine"); }
+function priorityChip(issue) {
+  const p = openPriority(issue);
+  return (p === "Urgent" || p === "Important") ? `<span class="pri-chip pri-${p}">${PRIORITY_ICON[p]} ${p}</span>` : "";
+}
+
 // ── CSV PARSER ────────────────────────────────────────────────────────────────
 function parseCSV(text) {
   // Robust parser that handles newlines inside quoted fields
@@ -341,10 +370,10 @@ function parseCSV(text) {
   const rows = [];
   for (let i = 1; i < allRows.length; i++) {
     const c = allRows[i];
-    // Col A=IssueNum, B=Category, C=Topic, D=Notes, E=Status, F=Source
+    // Col A=IssueNum, B=Category, C=Topic, D=Notes, E=Status, F=Source, G=Last Updated, H=Priority
     const issueNum = c[0], category = c[1], topic = c[2], cmNotes = c[3], status = c[4] || "Not Started", source = c[5] || "General", lastUpdated = c[6] || "";
     if (category && topic) {
-      rows.push({ issueNum: (issueNum||"").trim(), category: category.trim(), topic: topic.trim(), notes: (cmNotes||"").trim(), status: status.trim(), source: source.trim(), lastUpdated: lastUpdated.trim(), origCategory: category.trim() });
+      rows.push({ issueNum: (issueNum||"").trim(), category: category.trim(), topic: topic.trim(), notes: (cmNotes||"").trim(), status: status.trim(), source: source.trim(), lastUpdated: lastUpdated.trim(), priority: cleanPriority(c[7]), origCategory: category.trim() });
     }
   }
   return rows;
@@ -358,6 +387,7 @@ async function loadIssues() {
     const resp = await fetch(SHEET_CSV_URL + "&cachebust=" + Date.now());
     const text = await resp.text();
     issueData = parseCSV(text);
+    applyRecentPriorities();
     buildDashboard();
     buildAccordion();
     wireFilterBtns();
@@ -418,6 +448,7 @@ function buildAccordion() {
   Object.keys(_rawGrouped).sort().forEach(g => { if (!grouped[g]) grouped[g] = _rawGrouped[g]; });
 
   Object.entries(grouped).forEach(([catName, issues]) => {
+    issues.sort((a, b) => priorityRank(a) - priorityRank(b));   // Urgent first, then Important
     const block = document.createElement("div");
     block.className = "cat-block";
     block.dataset.cat = catName;
@@ -426,10 +457,11 @@ function buildAccordion() {
       const uid = `issue-${catName.replace(/\s+/g,'-')}-${idx}`;
       const notePreview = issue.notes || "(no notes yet)";
       return `
-        <div class="issue-row" id="${uid}" data-status="${escHtml(issue.status)}" data-topic="${escHtml(issue.topic).toLowerCase()}" data-issuenum="${escHtml(issue.issueNum).toLowerCase()}" data-cat="${escHtml(issue.category)}" data-top="${escHtml(issue.topic)}">
+        <div class="issue-row" id="${uid}" data-status="${escHtml(issue.status)}" data-priority="${openPriority(issue)}" data-topic="${escHtml(issue.topic).toLowerCase()}" data-issuenum="${escHtml(issue.issueNum).toLowerCase()}" data-cat="${escHtml(issue.category)}" data-top="${escHtml(issue.topic)}">
           <div class="issue-summary" onclick="toggleEdit('${uid}')">
             <div class="issue-left">
               <div class="issue-title">${issue.issueNum ? `<span style="font-size:0.78em;color:var(--muted);font-weight:600;margin-right:6px;">${escHtml(issue.issueNum)}</span>` : ""}${escHtml(issue.topic)}</div>
+              <div class="pri-slot">${priorityChip(issue)}</div>
               ${(issue.origCategory && (CAT_MAP[issue.origCategory] !== issue.origCategory)) ? `<div style="font-size:0.72em;color:#888;font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.04em;">${escHtml(issue.origCategory)}</div>` : ""}
               ${issue.lastUpdated ? `<div style="font-size:0.72em;color:#888;margin-top:2px;">Last updated: ${escHtml(issue.lastUpdated)}</div>` : ""}
               <div class="issue-note-preview">${escHtml(notePreview)}</div>
@@ -475,6 +507,19 @@ function buildAccordion() {
                 </button>
               </div>
             </div>
+
+            ${issue.status === "Completed" ? "" : `<div class="pri-box">
+              <label class="field-label">🚩 Priority — now <span class="pri-now">${PRIORITY_ICON[issue.priority]} ${issue.priority}</span></label>
+              <p><strong>Urgent</strong>: safety, security or an essential service is affected. <strong>Important</strong>: affects many residents, or will get worse if left. <strong>Routine</strong>: no harm in waiting its turn.</p>
+              <div class="pri-grid">
+                <select class="pri-select" aria-label="New priority">
+                  ${PRIORITY_ORDER.map(p => `<option value="${p}"${p === issue.priority ? " selected" : ""}>${PRIORITY_ICON[p]} ${p}</option>`).join("")}
+                </select>
+                <input type="text" class="pri-reason" maxlength="200" aria-label="Reason for the change" placeholder="Reason (residents can read this)">
+              </div>
+              <button class="btn-priority" onclick="submitPriority('${uid}')">🚩 Change priority</button>
+              <div class="pri-msg" role="status"></div>
+            </div>`}
 
           </div>
         </div>`;
@@ -619,7 +664,7 @@ function applyFilter() {
   document.querySelectorAll(".cat-block").forEach(block => {
     let anyVisible = false;
     block.querySelectorAll(".issue-row").forEach(row => {
-      const statusMatch = activeFilter === "all" || row.dataset.status === activeFilter;
+      const statusMatch = activeFilter === "all" || row.dataset.status === activeFilter || row.dataset.priority === activeFilter;
       const searchMatch = !searchTerm ||
         (row.dataset.topic && row.dataset.topic.includes(searchTerm)) ||
         (row.dataset.issuenum && row.dataset.issuenum.includes(searchTerm)) ||
@@ -688,6 +733,77 @@ ${prefix}` : prefix;
 
   btn.disabled = false;
   btn.textContent = "💬 Send RC Response";
+}
+
+// ── CHANGE PRIORITY ──────────────────────────────────────────────────────────
+// The script checks that the person is an RC member, then adds a dated reason to the notes.
+async function submitPriority(uid) {
+  const row      = document.getElementById(uid);
+  const btn      = row.querySelector(".btn-priority");
+  const msg      = row.querySelector(".pri-msg");
+  const priority = row.querySelector(".pri-select").value;
+  const reasonEl = row.querySelector(".pri-reason");
+  const reason   = reasonEl.value.trim();
+  const issue    = issueData.find(i => i.category === row.dataset.cat && i.topic === row.dataset.top);
+  const say = (text, ok) => { msg.textContent = text; msg.style.color = ok ? "#155724" : "#c0392b"; };
+
+  if (!issue) return;
+  if (priority === issue.priority) { say("This issue is already marked " + priority + ". Choose a different priority first.", false); return; }
+  if (!reason) { say("Please type a short reason for the change.", false); reasonEl.focus(); return; }
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Saving…";
+  try {
+    const reply = await (await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({
+      action: "setPriority", issueNum: issue.issueNum, category: issue.category, topic: issue.topic,
+      priority, reason, token: HubPin.token()
+    }) })).json();
+    if (reply.signIn) { HubPin.expired(); return; }   // sign-in has run out
+
+    if (reply.priority) {
+      rememberPriority(issue, reply.priority, reply.line);
+      issue.priority = reply.priority;
+      issue.notes    = issue.notes ? issue.notes + "\n\n" + reply.line : reply.line;
+      // Refresh just this issue, so anything half-typed elsewhere isn't lost
+      row.dataset.priority = openPriority(issue);
+      row.querySelector(".pri-slot").innerHTML      = priorityChip(issue);
+      row.querySelector(".pri-now").textContent     = PRIORITY_ICON[issue.priority] + " " + issue.priority;
+      row.querySelector(".notes-display").innerHTML = formatNotes(issue.notes);
+      row.querySelector(".issue-note-preview").textContent = issue.notes;
+      reasonEl.value = "";
+      say("✅ Saved. Other people will see it within a few minutes.", true);
+    } else {
+      // No priority in the reply means nothing was changed (or the script needs updating)
+      say("⚠️ Not saved. " + (reply.message || "The tracker's script has not been updated for priorities yet."), false);
+    }
+  } catch(e) {
+    say("⚠️ Not saved. Please check your internet connection and try again.", false);
+  }
+  btn.disabled = false;
+  btn.textContent = "🚩 Change priority";
+}
+
+// Google takes a few minutes to pass changes on to this page. Until it does, remember
+// what was just saved, so a refresh doesn't appear to undo it.
+const PRIORITY_KEY = "bdrv_recent_priorities";
+function recentPriorities() {
+  try {
+    return JSON.parse(sessionStorage.getItem(PRIORITY_KEY) || "[]").filter(r => Date.now() - r.at < 10 * 60 * 1000);
+  } catch(e) { return []; }
+}
+function rememberPriority(issue, priority, line) {
+  try {
+    sessionStorage.setItem(PRIORITY_KEY, JSON.stringify(
+      recentPriorities().concat({ num: issue.issueNum, topic: issue.topic, priority, line, at: Date.now() })));
+  } catch(e) {}
+}
+function applyRecentPriorities() {
+  recentPriorities().forEach(r => {
+    const issue = issueData.find(i => i.issueNum === r.num && i.topic === r.topic);
+    if (!issue || issue.notes.includes(r.line)) return;   // Google has caught up
+    issue.priority = r.priority;
+    issue.notes    = issue.notes ? issue.notes + "\n\n" + r.line : r.line;
+  });
 }
 
 // ── ALERTS ───────────────────────────────────────────────────────────────────

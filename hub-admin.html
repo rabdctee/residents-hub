@@ -574,6 +574,14 @@
             </select>
           </div>
           <div style="grid-column:1/-1;">
+            <label style="font-size:0.76em;font-weight:700;color:#1F4E79;display:block;margin-bottom:4px;">Priority</label>
+            <select id="ai-priority" style="width:100%;padding:8px 10px;font-size:0.82em;border:1.5px solid #c5d8ee;border-radius:6px;font-family:inherit;">
+              <option value="Routine">Routine: no harm in waiting its turn</option>
+              <option value="Important">Important: affects many, or will get worse</option>
+              <option value="Urgent">Urgent: safety, security or essential service</option>
+            </select>
+          </div>
+          <div style="grid-column:1/-1;">
             <label style="font-size:0.76em;font-weight:700;color:#1F4E79;display:block;margin-bottom:4px;">Added by / Raised via (optional)</label>
             <input type="text" id="ai-addedby" placeholder="e.g. Resident feedback, CM request, walk-around"
               style="width:100%;padding:8px 10px;font-size:0.82em;border:1.5px solid #c5d8ee;border-radius:6px;font-family:inherit;">
@@ -1088,6 +1096,7 @@ async function submitNewIssue() {
   const addedBy   = document.getElementById("ai-addedby").value.trim();
   const status    = document.getElementById("ai-status").value;
   const source    = document.getElementById("ai-source").value;
+  const priority  = document.getElementById("ai-priority").value;
   const msgEl     = document.getElementById("ai-msg");
   const btn       = document.getElementById("ai-submit-btn");
 
@@ -1104,7 +1113,7 @@ async function submitNewIssue() {
   const tag   = `[Added by RC - ${stamp}]` + (addedBy ? ` (${addedBy})` : "");
   const notes = rawNotes ? `${tag} ${rawNotes}` : `${tag} New issue added.`;
 
-  const payload = JSON.stringify({ action: "add", category, topic, notes, status, source, token: HubPin.token() });
+  const payload = JSON.stringify({ action: "add", category, topic, notes, status, source, priority, token: HubPin.token() });
 
   try {
     const reply = await (await fetch(ISSUES_SCRIPT_URL, { method: "POST", body: payload })).json();
@@ -1117,6 +1126,7 @@ async function submitNewIssue() {
     document.getElementById("ai-addedby").value = "";
     document.getElementById("ai-status").value = "";
     document.getElementById("ai-source").value = "General";
+    document.getElementById("ai-priority").value = "Routine";
     showAiMsg("✅ Issue added successfully! It will appear in the tracker within a few minutes.", "#2e7d32");
     setTimeout(() => {
       document.getElementById("add-issue-panel").style.display = "none";
