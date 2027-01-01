@@ -52,9 +52,11 @@
   .from b { color: var(--green); }
 
   label.q { display: block; font-size: 0.9em; font-weight: 700; margin: 12px 0 4px; }
-  textarea, input[type="text"] { width: 100%; padding: 10px 12px; font-family: var(--font); font-size: 0.95em; line-height: 1.5; border: 2px solid var(--border); border-radius: 6px; color: #222; background: #fff; }
+  textarea, input[type="text"], input[type="date"] { width: 100%; padding: 10px 12px; font-family: var(--font); font-size: 0.95em; line-height: 1.5; border: 2px solid var(--border); border-radius: 6px; color: #222; background: #fff; }
   textarea { resize: vertical; min-height: 76px; }
   textarea:focus, input:focus { outline: none; border-color: var(--gold); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  @media (max-width: 600px) { .pair { grid-template-columns: 1fr; } }
   .tick { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; cursor: pointer; }
   .tick input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--gold); flex-shrink: 0; }
 
@@ -121,6 +123,19 @@ function statusWords(s) { return s === "In Progress" ? "Being worked on" : s ===
 function parseDate(s) {
   const m = String(s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
   return m ? new Date(+m[3] < 100 ? +m[3] + 2000 : +m[3], +m[2] - 1, +m[1]) : null;
+}
+
+// ── Referral money ──
+function monthEnd(key) { const [y, m] = key.split("-"); return new Date(+y, +m, 0).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" }); }
+function money(s) {   // "2446.7" or "$2,446.70" both show as $2,446.70; anything else shows as typed
+  const n = String(s || "").replace(/[$,\s]/g, "");
+  return /^\d+(\.\d+)?$/.test(n) ? "$" + Number(n).toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : String(s || "");
+}
+function niceDay(ymd) { return ymd ? new Date(ymd + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" }) : ""; }
+// The newest earlier report that has referral details, so the date needn't be retyped every month
+function lastReferral(month) {
+  const k = Object.keys(reports).filter(k => k < month && (reports[k].report.refBalance || reports[k].report.refSpendBy)).sort().pop();
+  return k ? { month: k, ...reports[k].report } : {};
 }
 
 // ── Reading the tracker sheet (handles line breaks inside notes) ──
@@ -236,6 +251,7 @@ function openForm(month) {
 
   const answers = {}; (data.items || []).forEach(i => { answers[i.num] = i; });
   const left = data.leftOut || [];
+  const before = lastReferral(month);
   $("view").innerHTML = `
     ${kept ? "" : `<div class="note">The issues below come straight from the tracker, so you only need to add your comments. Short answers are fine, and “nothing to report” is a useful answer. Please leave out residents' names and health details.</div>`}
     <section>
@@ -263,7 +279,16 @@ function openForm(month) {
       <label class="q" for="f-coming">Planned works, contractors on site, closures, staff changes</label><textarea id="f-coming">${esc(data.coming)}</textarea>
     </section>
     <section>
-      <h2>4. What I need from the committee</h2>
+      <h2>4. Referral money</h2>
+      <p class="hint">${before.refBalance ? `The ${monthName(before.month)} report said ${esc(money(before.refBalance))}. ` : ""}The spend-by date carries over from the last report, so please change it if it's different.</p>
+      <div class="pair">
+        <div><label class="q" for="f-refbal">Balance at ${monthEnd(month)}</label><input type="text" id="f-refbal" inputmode="decimal" placeholder="e.g. $2,500.00" value="${esc(data.refBalance)}"></div>
+        <div><label class="q" for="f-refby">Must be spent by, or it is forfeited</label><input type="date" id="f-refby" value="${esc(data.refSpendBy === undefined ? before.refSpendBy : data.refSpendBy)}"></div>
+      </div>
+      <label class="q" for="f-refnote">Anything to add? (e.g. part of it must be spent sooner)</label><input type="text" id="f-refnote" value="${esc(data.refNote)}">
+    </section>
+    <section>
+      <h2>5. What I need from the committee</h2>
       <label class="q" for="f-need">Decisions, feedback or help getting word out to residents</label><textarea id="f-need">${esc(data.need)}</textarea>
     </section>
     <div class="actions">
@@ -300,7 +325,8 @@ function collect() {
     items: form.items.map((i, n) => ({ ...i, happened: $("h" + n).value.trim(), next: $("x" + n).value.trim(), expected: $("e" + n).value.trim() })),
     allDone: form.done,
     leftOut: form.done.filter((i, n) => !$("d" + n).checked).map(i => i.num),
-    alsoDone: $("f-done").value.trim(), coming: $("f-coming").value.trim(), need: $("f-need").value.trim()
+    alsoDone: $("f-done").value.trim(), coming: $("f-coming").value.trim(), need: $("f-need").value.trim(),
+    refBalance: $("f-refbal").value.trim(), refSpendBy: $("f-refby").value, refNote: $("f-refnote").value.trim()
   };
 }
 
@@ -354,7 +380,12 @@ function readHTML(r) {
       ${d.alsoDone || !done.length ? free(d.alsoDone) : ""}
     </section>
     <section><h2>3. Coming up next month</h2>${free(d.coming)}</section>
-    <section><h2>4. What the Community Manager needs from the committee</h2>${free(d.need)}</section>
+    <section><h2>4. Referral money</h2>
+      ${line("Balance at " + monthEnd(r.month), money(d.refBalance) || "Not given")}
+      ${line("Must be spent by, or it is forfeited", niceDay(d.refSpendBy) || "Not given")}
+      ${line("Note", d.refNote)}
+    </section>
+    <section><h2>5. What the Community Manager needs from the committee</h2>${free(d.need)}</section>
     ${canEdit ? `<div class="actions"><button class="btn" onclick="show(true)">✏️ Make a change</button></div>` : ""}`;
 }
 
