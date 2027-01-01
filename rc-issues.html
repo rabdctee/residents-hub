@@ -560,6 +560,16 @@ async function submitInlineUpdate(uid, originalCategory, originalTopic) {
 
   if (!category) { alert("Category cannot be empty."); return; }
 
+  // A newly chosen priority is saved too, but it needs a reason (issues being marked done don't need one)
+  const priIssue  = issueData.find(i => i.category === originalCategory && i.topic === originalTopic);
+  const priChoice = status === "Completed" ? "" : chosenPriority(row, priIssue);
+  const priReason = row.querySelector(".pri-reason") ? row.querySelector(".pri-reason").value.trim() : "";
+  if (priChoice && !priReason) {
+    priorityMsg(row, "You have changed the priority to " + priChoice + ". Please type a short reason, then save again.", false);
+    row.querySelector(".pri-reason").focus();
+    return;
+  }
+
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Saving…';
 
@@ -580,6 +590,14 @@ async function submitInlineUpdate(uid, originalCategory, originalTopic) {
     // Update local data and refresh the badge/preview in the DOM
     const issue = issueData.find(i => i.category === originalCategory && i.topic === originalTopic);
     if (issue) { issue.category = category; issue.status = status; }
+
+    const problem = priChoice ? await savePriority(row, issue, priChoice, priReason) : "";
+    if (problem) {
+      priorityMsg(row, "⚠️ Your other changes were saved, but not the priority. " + problem, false);
+      btn.disabled = false;
+      btn.innerHTML = "Save changes";
+      return;
+    }
 
     row.classList.remove("editing");
     showToast("success");
@@ -724,6 +742,18 @@ ${prefix}` : prefix;
 
     if (issue) { issue.notes = newNotes; issue.status = status; }
     textarea.value = "";
+
+    // A newly chosen priority is saved too; if no reason was typed, it points to the response
+    const priChoice = status === "Completed" ? "" : chosenPriority(row, issue);
+    const problem = priChoice
+      ? await savePriority(row, issue, priChoice, row.querySelector(".pri-reason").value.trim() || "see the RC response above") : "";
+    if (problem) {
+      row.querySelector(".notes-display").innerHTML = formatNotes(issue.notes);
+      priorityMsg(row, "⚠️ Your response was sent, but the priority was not saved. " + problem, false);
+      btn.disabled = false;
+      btn.textContent = "💬 Send RC Response";
+      return;
+    }
     row.classList.remove("editing");
     showToast("success");
     setTimeout(() => loadIssues(), 2000);
@@ -736,16 +766,54 @@ ${prefix}` : prefix;
 }
 
 // ── CHANGE PRIORITY ──────────────────────────────────────────────────────────
+// "Save changes" and "Send RC Response" also save a newly chosen priority, so it can't be missed.
+
+// The priority chosen on the form, if it differs from the saved one (otherwise "")
+function chosenPriority(row, issue) {
+  const sel = row.querySelector(".pri-select");
+  return sel && issue && sel.value !== issue.priority ? sel.value : "";
+}
+function priorityMsg(row, text, ok) {
+  const msg = row.querySelector(".pri-msg");
+  msg.textContent = text;
+  msg.style.color = ok ? "#155724" : "#c0392b";
+}
+// Saves the priority and returns "" if it worked, or a plain-English reason if it didn't
+async function savePriority(row, issue, priority, reason) {
+  try {
+    const reply = await (await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({
+      action: "setPriority", issueNum: issue.issueNum, category: issue.category, topic: issue.topic,
+      priority, reason, token: HubPin.token()
+    }) })).json();
+    if (reply.signIn) { HubPin.expired(); return "Please sign in again."; }   // sign-in has run out
+    // No priority in the reply means nothing was changed (or the script needs updating)
+    if (!reply.priority) return reply.message || "The tracker's script has not been updated for priorities yet.";
+
+    rememberPriority(issue, reply.priority, reply.line);
+    issue.priority = reply.priority;
+    issue.notes    = issue.notes ? issue.notes + "\n\n" + reply.line : reply.line;
+    // Refresh just this issue, so anything half-typed elsewhere isn't lost
+    row.dataset.priority = openPriority(issue);
+    row.querySelector(".pri-slot").innerHTML      = priorityChip(issue);
+    row.querySelector(".pri-now").textContent     = PRIORITY_ICON[issue.priority] + " " + issue.priority;
+    row.querySelector(".notes-display").innerHTML = formatNotes(issue.notes);
+    row.querySelector(".issue-note-preview").textContent = issue.notes;
+    row.querySelector(".pri-reason").value = "";
+    return "";
+  } catch(e) {
+    return "Please check your internet connection and try again.";
+  }
+}
+
 // The script checks that the person is an RC member, then adds a dated reason to the notes.
 async function submitPriority(uid) {
   const row      = document.getElementById(uid);
   const btn      = row.querySelector(".btn-priority");
-  const msg      = row.querySelector(".pri-msg");
   const priority = row.querySelector(".pri-select").value;
   const reasonEl = row.querySelector(".pri-reason");
   const reason   = reasonEl.value.trim();
   const issue    = issueData.find(i => i.category === row.dataset.cat && i.topic === row.dataset.top);
-  const say = (text, ok) => { msg.textContent = text; msg.style.color = ok ? "#155724" : "#c0392b"; };
+  const say = (text, ok) => priorityMsg(row, text, ok);
 
   if (!issue) return;
   if (priority === issue.priority) { say("This issue is already marked " + priority + ". Choose a different priority first.", false); return; }
@@ -753,32 +821,9 @@ async function submitPriority(uid) {
 
   btn.disabled = true;
   btn.textContent = "⏳ Saving…";
-  try {
-    const reply = await (await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({
-      action: "setPriority", issueNum: issue.issueNum, category: issue.category, topic: issue.topic,
-      priority, reason, token: HubPin.token()
-    }) })).json();
-    if (reply.signIn) { HubPin.expired(); return; }   // sign-in has run out
-
-    if (reply.priority) {
-      rememberPriority(issue, reply.priority, reply.line);
-      issue.priority = reply.priority;
-      issue.notes    = issue.notes ? issue.notes + "\n\n" + reply.line : reply.line;
-      // Refresh just this issue, so anything half-typed elsewhere isn't lost
-      row.dataset.priority = openPriority(issue);
-      row.querySelector(".pri-slot").innerHTML      = priorityChip(issue);
-      row.querySelector(".pri-now").textContent     = PRIORITY_ICON[issue.priority] + " " + issue.priority;
-      row.querySelector(".notes-display").innerHTML = formatNotes(issue.notes);
-      row.querySelector(".issue-note-preview").textContent = issue.notes;
-      reasonEl.value = "";
-      say("✅ Saved. Other people will see it within a few minutes.", true);
-    } else {
-      // No priority in the reply means nothing was changed (or the script needs updating)
-      say("⚠️ Not saved. " + (reply.message || "The tracker's script has not been updated for priorities yet."), false);
-    }
-  } catch(e) {
-    say("⚠️ Not saved. Please check your internet connection and try again.", false);
-  }
+  const problem = await savePriority(row, issue, priority, reason);
+  if (problem) say("⚠️ Not saved. " + problem, false);
+  else say("✅ Saved. Other people will see it within a few minutes.", true);
   btn.disabled = false;
   btn.textContent = "🚩 Change priority";
 }
