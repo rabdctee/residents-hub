@@ -82,6 +82,11 @@ var WORKBENCH_TILES = [
     roles: RC,
     links: [["📊 Open Report", "issues-report.html"]] },
 
+  { section: "issues", icon: "📝", title: "Community Manager's Monthly Report",
+    desc: "The Community Manager's monthly update to the Residents Committee.",
+    roles: ["rc-chair", "rc-secretary", "rc-treasurer", "rc-member", "manor-advisor", "community-manager"],
+    links: [["📝 Open Monthly Report", "cm-monthly-report.html"]] },
+
   { section: "issues", icon: "🏡", title: "Manor Issues",
     desc: "Log, view and update issues specific to Ken Richards Manor residents.",
     roles: ["manor-advisor"],

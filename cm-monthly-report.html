@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Manager's Monthly Report – BDRV</title>
+<style>
+  :root {
+    --page-bg: #263746; --surface: #2E4256; --border: #3F4143;
+    --text: #F6F2E7; --muted: #C4BBA9; --gold: #D4B860; --navy: #263746;
+    --red-bg: #4a2626; --red: #f09a90; --amber-bg: #4a3a1a; --amber: #e0bb60;
+    --green-bg: #24402f; --green: #6fca90;
+    --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--page-bg); color: var(--text); font-size: 18px; line-height: 1.6; }
+  [hidden] { display: none !important; }
+
+  .topbar { background: var(--surface); border-bottom: 2px solid var(--border); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .topbar a { color: var(--gold); font-weight: 700; font-size: 0.9em; text-decoration: none; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.9em; }
+  .controls select { font: inherit; font-weight: 700; padding: 6px 12px; border-radius: 20px; border: 2px solid var(--gold); background: var(--page-bg); color: var(--gold); cursor: pointer; }
+
+  .btn { font-family: var(--font); font-size: 0.95em; font-weight: 700; padding: 11px 22px; border-radius: 8px; border: 2px solid var(--gold); background: var(--page-bg); color: var(--gold); cursor: pointer; }
+  .btn:hover { background: var(--surface); }
+  .btn.main { background: var(--gold); color: var(--navy); }
+  .btn.main:hover { background: #c2a44f; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .controls .btn { padding: 6px 14px; border-radius: 20px; font-size: 1em; }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 1.25rem 16px 3rem; }
+  .head { border-bottom: 3px solid var(--gold); padding-bottom: 0.75rem; margin-bottom: 1.25rem; }
+  h1 { font-size: 1.7em; color: var(--gold); line-height: 1.25; }
+  .sub { color: var(--muted); font-size: 0.9em; }
+  .state { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+  .note { background: var(--surface); border-left: 4px solid var(--gold); padding: 10px 14px; font-size: 0.9em; margin-bottom: 1.5rem; }
+
+  section { margin-bottom: 2rem; }
+  h2 { font-size: 1.25em; color: var(--gold); margin-bottom: 0.25rem; }
+  .hint { color: var(--muted); font-size: 0.88em; margin-bottom: 0.75rem; }
+
+  .item { border: 1px solid var(--border); border-left: 5px solid var(--gold); border-radius: 6px; background: var(--surface); padding: 12px 16px; margin-bottom: 12px; break-inside: avoid; }
+  .item.Urgent { border-left-color: var(--red); }
+  .item-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  .iss { font-size: 0.78em; font-weight: 700; color: var(--gold); border: 1px solid var(--gold); border-radius: 4px; padding: 0 6px; white-space: nowrap; }
+  .topic { font-weight: 700; flex: 1; min-width: 200px; }
+  .pri { font-size: 0.8em; font-weight: 700; padding: 1px 10px; border-radius: 20px; border: 1.5px solid; white-space: nowrap; }
+  .pri.Urgent { color: var(--red); background: var(--red-bg); }
+  .pri.Important { color: var(--amber); background: var(--amber-bg); }
+  .status { font-size: 0.82em; color: var(--muted); }
+  .from { font-size: 0.88em; background: var(--page-bg); border-radius: 4px; padding: 7px 11px; margin-top: 8px; white-space: pre-wrap; }
+  .from b { color: var(--green); }
+
+  label.q { display: block; font-size: 0.9em; font-weight: 700; margin: 12px 0 4px; }
+  textarea, input[type="text"] { width: 100%; padding: 10px 12px; font-family: var(--font); font-size: 0.95em; line-height: 1.5; border: 2px solid var(--border); border-radius: 6px; color: #222; background: #fff; }
+  textarea { resize: vertical; min-height: 76px; }
+  textarea:focus, input:focus { outline: none; border-color: var(--gold); }
+  .tick { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; cursor: pointer; }
+  .tick input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--gold); flex-shrink: 0; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; border-top: 2px solid var(--border); padding-top: 1rem; }
+  .msg { margin-top: 10px; font-weight: 700; min-height: 1.6em; }
+  .msg.good { color: var(--green); } .msg.bad { color: var(--red); }
+
+  .answer { margin-top: 8px; }
+  .answer .k { display: block; font-size: 0.82em; font-weight: 700; color: var(--muted); }
+  .answer .v, .free { white-space: pre-wrap; overflow-wrap: anywhere; }
+  ul.done { padding-left: 1.2em; }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; color: #222; font-size: 11pt; }
+    .topbar, .actions, .msg, #banner { display: none !important; }
+    .wrap { padding: 0; max-width: none; }
+    h1, h2, .iss { color: #263746; } .iss { border-color: #263746; }
+    .sub, .hint, .status, .answer .k { color: #555; }
+    .item, .from, .pri { background: #fff !important; }
+    .item { border-color: #bbb; }
+    .item.Urgent { border-left-color: #b03a2e; } .pri.Urgent { color: #b03a2e; } .pri.Important { color: #8a6500; }
+    .from { padding: 0; } .from b { color: #2e6b45; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="my-workbench.html">&#9664; Back to My Workbench</a>
+  <div class="controls" id="controls" hidden>
+    <label for="month-pick">Report month:</label>
+    <select id="month-pick"></select>
+    <button class="btn" id="print-btn" onclick="window.print()" hidden>🖨️ Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="head">
+    <h1 id="title">Community Manager's Monthly Report</h1>
+    <div class="sub" id="sub">Bridgeman Downs Retirement Village</div>
+  </div>
+  <div class="note" id="banner" role="status" hidden></div>
+  <div class="state" id="state">⏳ Loading…</div>
+  <div id="view"></div>
+</div>
+
+<script src="hub-pin.js"></script>
+<script>
+// ── CONFIGURATION (the same sheet and script as the Issues Tracker) ──────────
+const SHEET_CSV_URL   = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgVlYaBPjGJkfQWiySdwnnr7OKJvhnVmHb3dEqLJ2o7plAgDMbjox_-f47I1LrO3YN8Seiwru5Xmxv/pub?gid=363698576&single=true&output=csv";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJBsVGUur5l7ixOFKqkDHGVsThkoRBINZr7YRc4fxy4Bb0K0ifT8cpoEtoO8uMD_dN7Q/exec";
+// ─────────────────────────────────────────────────────────────────────────────
+
+const $ = id => document.getElementById(id);
+const PRIORITIES = ["Urgent", "Important"];   // the ones listed in the report
+let person = {}, canEdit = false, issues = [], reports = {}, form = null;
+
+// ── Small helpers ──
+function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function monthKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function monthName(key) { const [y, m] = key.split("-"); return new Date(+y, +m - 1, 1).toLocaleDateString("en-AU", { month: "long", year: "numeric" }); }
+function statusWords(s) { return s === "In Progress" ? "Being worked on" : s === "On Hold" ? "On hold" : s === "Completed" ? "Done" : "Waiting to start"; }
+function parseDate(s) {
+  const m = String(s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  return m ? new Date(+m[3] < 100 ? +m[3] + 2000 : +m[3], +m[2] - 1, +m[1]) : null;
+}
+
+// ── Reading the tracker sheet (handles line breaks inside notes) ──
+function parseCSV(text) {
+  const rows = []; let cur = "", inQ = false, cols = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') { if (inQ && text[i+1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+    else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ""; }
+    else if ((ch === '\n' || (ch === '\r' && text[i+1] === '\n')) && !inQ) {
+      if (ch === '\r') i++;
+      cols.push(cur.trim()); cur = ""; rows.push(cols); cols = [];
+    } else cur += ch;
+  }
+  if (cur || cols.length) { cols.push(cur.trim()); rows.push(cols); }
+  return rows.slice(1).filter(c => c[0] && c[2]).map(c => ({
+    num: c[0], topic: c[2], notes: c[3] || "", status: c[4] || "Not Started", updated: parseDate(c[6]),
+    priority: PRIORITIES.find(p => p.toLowerCase() === (c[7] || "").toLowerCase()) || "Routine"
+  }));
+}
+
+// Dated notes by the CM or the RC: [CM - 25/08/2026] … (a change of priority isn't a question, so it's left out)
+function notesBy(issue, who) {
+  return issue.notes.split(/\n\s*\n/).map(b => b.trim().match(/^\[(RC|CM)\s*-\s*([^\]]+)\]\s*([\s\S]*)$/))
+    .filter(m => m && m[1] === who && !/^Priority (raised|lowered) from /.test(m[3]))
+    .map(m => ({ date: parseDate(m[2]), day: m[2].trim(), text: m[3].trim() })).filter(n => n.date);
+}
+function newest(list) { return list.reduce((a, n) => !a || n.date >= a.date ? n : a, null); }
+
+async function callScript(body) {
+  const reply = await (await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({ ...body, token: HubPin.token() }) })).json();
+  if (reply.signIn) { HubPin.expired(); throw new Error("Please sign in again."); }
+  return reply;
+}
+
+// ── Typing is also kept on this computer until it has been saved ──
+function backupKey(month) { return "bdrv_cm_report_" + month; }
+function backup() {
+  const saved = reports[form.month];
+  try { localStorage.setItem(backupKey(form.month), JSON.stringify({ base: saved ? saved.savedAt : "", data: collect() })); } catch (e) {}
+}
+function readBackup(month) {
+  try {
+    const b = JSON.parse(localStorage.getItem(backupKey(month)) || "null");
+    return b && b.base === (reports[month] ? reports[month].savedAt : "") ? b.data : null;
+  } catch (e) { return null; }
+}
+function clearBackup(month) { try { localStorage.removeItem(backupKey(month)); } catch (e) {} }
+
+// ── START ──
+async function start(who) {
+  person = who || {};
+  try {
+    const [csv, reply] = await Promise.all([
+      fetch(SHEET_CSV_URL + "&cachebust=" + Date.now()).then(r => { if (!r.ok) throw new Error("tracker"); return r.text(); }),
+      callScript({ action: "getReports" })
+    ]);
+    if (!reply.reports) { $("state").textContent = "⚠️ " + (reply.message || "The tracker's script has not been updated for monthly reports yet."); return; }
+    issues  = parseCSV(csv);
+    canEdit = reply.canEdit;
+    reply.reports.forEach(r => { reports[r.month] = r; });
+    buildMonths();
+    $("state").hidden = true;
+    $("controls").hidden = false;
+    show();
+  } catch (e) {
+    $("state").textContent = "⚠️ The report could not be loaded. Please check your internet connection and refresh the page.";
+  }
+}
+
+function buildMonths() {
+  const now = new Date(), keys = [];
+  for (let k = 0; k < 12; k++) keys.push(monthKey(new Date(now.getFullYear(), now.getMonth() - k, 1)));
+  Object.keys(reports).forEach(k => { if (!keys.includes(k)) keys.push(k); });
+  keys.sort().reverse();
+  $("month-pick").innerHTML = keys.map(k => {
+    const r = reports[k];
+    return `<option value="${k}">${monthName(k)}${r ? (r.status === "Sent" ? " (sent)" : " (draft)") : ""}</option>`;
+  }).join("");
+  // The CM: in the first half of a month she is writing up the month before. The RC: the newest report.
+  const sent = Object.keys(reports).filter(k => reports[k].status === "Sent").sort();
+  $("month-pick").value = canEdit ? keys[keys.indexOf(monthKey(now)) + (now.getDate() <= 14 ? 1 : 0)]
+                                  : sent[sent.length - 1] || monthKey(now);
+  $("month-pick").onchange = () => show();
+}
+
+function banner(text) { $("banner").textContent = text || ""; $("banner").hidden = !text; }
+
+function show(editSent) {
+  const month = $("month-pick").value, saved = reports[month];
+  banner("");
+  $("title").textContent = "Community Manager's Report: " + monthName(month);
+  $("print-btn").hidden = true;
+  $("sub").textContent = "Bridgeman Downs Retirement Village, for the Residents Committee";
+  if (saved && saved.status === "Sent" && !editSent) {
+    $("view").innerHTML = readHTML(saved);
+    $("print-btn").hidden = false;
+    if (canEdit && readBackup(month)) banner("You have changes to this report that haven't been sent. Press “Make a change” to see them.");
+  } else if (canEdit) {
+    openForm(month);
+  } else {
+    $("view").innerHTML = `<div class="state">The Community Manager has not sent a report for ${monthName(month)} yet.</div>`;
+  }
+}
+
+// ── WRITING THE REPORT ──
+function openForm(month) {
+  const saved = reports[month], kept = readBackup(month);
+  const data  = kept || (saved && saved.report) || {};
+  const sent  = !!saved && saved.status === "Sent";
+  form = { month, sent, items: sent ? saved.report.items : priorityItems(month, data), done: sent ? saved.report.allDone : finishedItems(month) };
+  if (kept) banner("We have put back what you typed last time, as it hadn't been saved.");
+
+  const answers = {}; (data.items || []).forEach(i => { answers[i.num] = i; });
+  const left = data.leftOut || [];
+  $("view").innerHTML = `
+    ${kept ? "" : `<div class="note">The issues below come straight from the tracker, so you only need to add your comments. Short answers are fine, and “nothing to report” is a useful answer. Please leave out residents' names and health details.</div>`}
+    <section>
+      <h2>1. Priority issues</h2>
+      <p class="hint">Open issues the Residents Committee has marked Urgent or Important. Dated updates you added to the tracker during ${monthName(month)} are included for you.</p>
+      ${form.items.map((i, n) => {
+        const a = answers[i.num] || {};
+        return `<div class="item ${i.priority}" data-n="${n}">
+          ${itemTop(i)}
+          ${i.asked ? `<div class="from"><b>The RC asked (${esc(i.asked.day)}):</b> ${esc(i.asked.text)}</div>` : ""}
+          ${trackerNotes(i)}
+          <label class="q" for="h${n}">What happened this month?</label><textarea id="h${n}">${esc(a.happened)}</textarea>
+          <label class="q" for="x${n}">Next step, or what is holding it up?</label><textarea id="x${n}">${esc(a.next)}</textarea>
+          <label class="q" for="e${n}">Expected by</label><input type="text" id="e${n}" placeholder="e.g. end of February" value="${esc(a.expected)}">
+        </div>`; }).join("") || `<p>No open issues are marked Urgent or Important at the moment.</p>`}
+    </section>
+    <section>
+      <h2>2. Finished this month</h2>
+      <p class="hint">Issues marked done whose last update was in ${monthName(month)}. Untick any that don't belong.</p>
+      ${form.done.map((i, n) => `<label class="tick"><input type="checkbox" id="d${n}"${left.includes(i.num) ? "" : " checked"}><span><span class="iss">${esc(i.num)}</span> ${esc(i.topic)}</span></label>`).join("") || `<p>None in the tracker.</p>`}
+      <label class="q" for="f-done">Anything else finished?</label><textarea id="f-done">${esc(data.alsoDone)}</textarea>
+    </section>
+    <section>
+      <h2>3. Coming up next month</h2>
+      <label class="q" for="f-coming">Planned works, contractors on site, closures, staff changes</label><textarea id="f-coming">${esc(data.coming)}</textarea>
+    </section>
+    <section>
+      <h2>4. What I need from the committee</h2>
+      <label class="q" for="f-need">Decisions, feedback or help getting word out to residents</label><textarea id="f-need">${esc(data.need)}</textarea>
+    </section>
+    <div class="actions">
+      <button class="btn main" id="send-btn">${sent ? "📨 Send the corrected report" : "📨 Send to the Residents Committee"}</button>
+      ${sent ? `<button class="btn" id="cancel-btn">Cancel</button>` : `<button class="btn" id="draft-btn">💾 Save and finish later</button>`}
+    </div>
+    <div class="msg" id="msg" role="status"></div>`;
+
+  $("view").oninput = backup;
+  $("send-btn").onclick = () => save(true);
+  if (sent) $("cancel-btn").onclick = () => { clearBackup(month); show(); };
+  else $("draft-btn").onclick = () => save(false);
+}
+
+function priorityItems(month, data) {
+  const commented = (data.items || []).filter(i => i.happened || i.next || i.expected).map(i => i.num);
+  return issues.filter(i => (i.status !== "Completed" && i.priority !== "Routine") || commented.includes(i.num))
+    .sort((a, b) => rank(a) - rank(b))
+    .map(i => {
+      const rc = newest(notesBy(i, "RC")), cm = newest(notesBy(i, "CM"));
+      return { num: i.num, topic: i.topic, priority: i.priority, status: i.status,
+        notes: notesBy(i, "CM").filter(n => monthKey(n.date) === month).map(n => ({ day: n.day, text: n.text })),
+        asked: rc && (!cm || rc.date > cm.date) ? { day: rc.day, text: rc.text } : null };
+    });
+}
+function rank(i) { const r = PRIORITIES.indexOf(i.priority); return r < 0 ? 9 : r; }
+function finishedItems(month) {
+  return issues.filter(i => i.status === "Completed" && i.updated && monthKey(i.updated) === month).map(i => ({ num: i.num, topic: i.topic }));
+}
+
+// Everything on the form, plus a copy of the issue details, so an old report never changes later
+function collect() {
+  return {
+    items: form.items.map((i, n) => ({ ...i, happened: $("h" + n).value.trim(), next: $("x" + n).value.trim(), expected: $("e" + n).value.trim() })),
+    allDone: form.done,
+    leftOut: form.done.filter((i, n) => !$("d" + n).checked).map(i => i.num),
+    alsoDone: $("f-done").value.trim(), coming: $("f-coming").value.trim(), need: $("f-need").value.trim()
+  };
+}
+
+async function save(send) {
+  const report = collect(), month = form.month, msg = $("msg");
+  const buttons = [...document.querySelectorAll(".actions .btn")];
+  const say = (t, good) => { msg.textContent = t; msg.className = "msg " + (good ? "good" : "bad"); };
+  if (send && !form.sent) {
+    const blank = report.items.filter(i => i.priority === "Urgent" && !i.happened && !i.next && !i.notes.length).map(i => i.num);
+    if (!confirm((blank.length ? "There is no comment yet on these Urgent issues: " + blank.join(", ") + ".\n\n" : "") +
+                 "Send the " + monthName(month) + " report to the Residents Committee?")) return;
+  }
+  buttons.forEach(b => b.disabled = true);
+  say("⏳ Saving…", true);
+  try {
+    const reply = await callScript({ action: "saveReport", month, report, send, name: person.name || "" });
+    if (reply.saved) {
+      reports[month] = { month, status: reply.status, savedAt: reply.savedAt, savedBy: person.name || "", report };
+      clearBackup(month);
+      const keep = month; buildMonths(); $("month-pick").value = keep;
+      if (reply.status === "Sent") { show(); banner("✅ Sent. The Residents Committee can now read this report here on the Hub."); window.scrollTo(0, 0); }
+      else say("✅ Saved. The committee can't see it until you press Send.", true);
+    } else say("⚠️ Not saved. " + (reply.message || "Please try again."), false);
+  } catch (e) {
+    say("⚠️ Not saved. Please check your internet connection and try again. Your typing is still here.", false);
+  }
+  buttons.forEach(b => b.disabled = false);
+}
+
+// ── READING A SENT REPORT ──
+function itemTop(i) {
+  return `<div class="item-top"><span class="iss">${esc(i.num)}</span><span class="topic">${esc(i.topic)}</span>${i.priority !== "Routine" ? `<span class="pri ${i.priority}">${i.priority}</span>` : ""}</div>
+    <div class="status">${statusWords(i.status)}</div>`;
+}
+function trackerNotes(i) {
+  return i.notes.map(n => `<div class="from"><b>CM's tracker update (${esc(n.day)}):</b> ${esc(n.text)}</div>`).join("");
+}
+function readHTML(r) {
+  const d = r.report, done = d.allDone.filter(i => !d.leftOut.includes(i.num));
+  const line = (k, v) => v ? `<div class="answer"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>` : "";
+  const free = v => `<div class="free">${v ? esc(v) : "Nothing to report."}</div>`;
+  return `
+    <p class="hint">Last sent ${esc(r.savedAt.replace(/:\d\d$/, ""))}${r.savedBy ? " by " + esc(r.savedBy) : ""}</p>
+    <section><h2>1. Priority issues</h2>
+      ${d.items.map(i => `<div class="item ${i.priority}">${itemTop(i)}${trackerNotes(i)}
+        ${line("What happened this month", i.happened)}${line("Next step, or what is holding it up", i.next)}${line("Expected by", i.expected)}
+        ${i.happened || i.next || i.expected || i.notes.length ? "" : `<div class="answer status">No comment this month.</div>`}</div>`).join("") || free("No open issues were marked Urgent or Important.")}
+    </section>
+    <section><h2>2. Finished this month</h2>
+      ${done.length ? `<ul class="done">${done.map(i => `<li>${esc(i.num)}: ${esc(i.topic)}</li>`).join("")}</ul>` : ""}
+      ${d.alsoDone || !done.length ? free(d.alsoDone) : ""}
+    </section>
+    <section><h2>3. Coming up next month</h2>${free(d.coming)}</section>
+    <section><h2>4. What the Community Manager needs from the committee</h2>${free(d.need)}</section>
+    ${canEdit ? `<div class="actions"><button class="btn" onclick="show(true)">✏️ Make a change</button></div>` : ""}`;
+}
+
+// ── Sign in with a personal PIN (hub-pin.js), then load the page ──
+HubPin.require({
+  area: ["community-manager", "rc-chair", "rc-secretary", "rc-treasurer", "rc-member", "manor-advisor", "admin"],
+  title: "🔒 Community Manager's Monthly Report",
+  subtitle: "For the Community Manager, the Residents Committee and the Manor Advisor."
+}, start);
+</script>
+</body>
+</html>
