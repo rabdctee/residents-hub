@@ -27,6 +27,7 @@
       <li><a href="#gallery">Event Photos &amp; Videos</a></li>
       <li><a href="#videos">Hub-hosted videos</a></li>
       <li><a href="#travel">Travel Pics</a></li>
+      <li><a href="#bookings">MRC and Gym bookings</a></li>
     </ol>
   </div>
 
@@ -118,7 +119,17 @@
   <h2 id="travel">7. Travel Pics</h2>
   <p>A copy of the event gallery system for holiday photos, grouped by <strong>album</strong> (a name the resident types) instead of event: <code>travel-photos-submit.html</code>, <code>travel-gallery.html</code>, the Travel Media script, its own Drive folder and the <em>Travel Media Registry</em> Sheet. Listed in the menu under <em>Our Community</em>. It records each visit on the resident’s device, ready for a “new” badge, but nothing shows one yet. Its script includes a one-off repair tool, <code>fixMissingSharing</code>, that re-shares any file in the Travel Pics folder that has lost its “anyone with the link” setting (useful after moving files in by hand).</p>
 
-  <footer class="hb-foot"><span><a href="google-services.html">← Google Services</a> · <a href="finance.html">Next: Finance &amp; Asset Register →</a></span><span>Last reviewed: 22 October 2026</span></footer>
+  <h2 id="bookings">8. MRC and Gym bookings</h2>
+  <p>Residents book on <code>book-mrc.html</code> (function room, kitchen, outdoor area &amp; BBQ) and <code>book-gym.html</code> (30-minute blocks on each of three pieces of equipment). Anyone can see what is free; booking needs a personal PIN. Bookings are confirmed straight away, and other residents only ever see “Booked”.</p>
+  <ul>
+    <li><strong>Managing:</strong> <code>bookings-admin.html</code> shows names and details, adds paper bookings, closes times, cancels, and prints the daily sheets. It is for the RC Chair, SC Convenor, Community Manager and Hub administrator (<code>MANAGE_AREAS</code> in the script).</li>
+    <li><strong>Paper sheets:</strong> printing with “Close online booking” ticked hands that day over to paper, so the same time can’t be booked twice. A button opens the day again.</li>
+    <li><strong>Settings:</strong> hours, spaces, how far ahead people can book, and the gym’s limit of blocks per person per day are all at the top of the <em>Facility Bookings</em> script. After changing one, publish a <strong>New version</strong>.</li>
+    <li><strong>Village activities come first:</strong> the script reads the Village Calendar. An activity whose venue includes “MRC” takes the function room and kitchen. Name the kitchen, or the outdoor area or BBQ, in the venue to take only that space. If an activity is added over an existing booking, Manage Bookings shows a clash warning.</li>
+    <li><strong>Records:</strong> kept in the private Sheet <em>BDRV Facility Bookings (private)</em>. Never publish it.</li>
+  </ul>
+
+  <footer class="hb-foot"><span><a href="google-services.html">← Google Services</a> · <a href="finance.html">Next: Finance &amp; Asset Register →</a></span><span>Last reviewed: 2 January 2027</span></footer>
 </main>
 </body>
 </html>
