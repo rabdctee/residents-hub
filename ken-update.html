@@ -451,9 +451,9 @@
     </div>
 
     <div class="field" id="upd-notes-field" style="display:none">
-      <label for="upd-notes">Updated details / notes</label>
+      <label for="upd-notes">Add a note</label>
       <textarea id="upd-notes" placeholder="Type any updates here — what has changed, new information, actions taken…"></textarea>
-      <div class="field-hint">This will replace the existing notes for this issue.</div>
+      <div class="field-hint">Your note is added below the existing notes, with today's date. Leave this empty to change only the status.</div>
     </div>
 
     <div class="field" id="upd-status-field" style="display:none">
@@ -475,6 +475,7 @@
 </div>
 
 <script src="hub-pin.js"></script>
+<script src="issue-save.js"></script>
 <script>
 // ── CONFIGURATION ─────────────────────────────────────────────────────────────
 const SHEET_CSV_URL  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgVlYaBPjGJkfQWiySdwnnr7OKJvhnVmHb3dEqLJ2o7plAgDMbjox_-f47I1LrO3YN8Seiwru5Xmxv/pub?gid=363698576&single=true&output=csv";
@@ -541,6 +542,7 @@ async function loadIssues() {
     const resp = await fetch(SHEET_CSV_URL + "&cachebust=" + Date.now());
     const text = await resp.text();
     allIssues   = parseCSV(text);
+    IssueSave.applyRecent(allIssues);
     manorIssues = allIssues.filter(i => i.source.toLowerCase().includes("manor"));
     buildDashboard();
     renderManorList();
@@ -623,6 +625,7 @@ async function submitAdd() {
     });
     const reply = await resp.json();
     if (reply.signIn) { HubPin.expired(); return; }   // sign-in has run out
+    if (reply.result !== "ok") throw new Error(reply.message);
     showMsg("add-success");
     document.getElementById("add-topic").value  = "";
     document.getElementById("add-notes").value  = "";
@@ -678,24 +681,14 @@ async function submitUpdate() {
   if (!status)     { alert("Please select a status."); return; }
 
   const issue = manorIssues[idx];
+  if (!notes && status === issue.status) { alert("Please type a note or choose a different status first."); return; }
   const btn   = document.getElementById("upd-btn");
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Saving…';
 
   try {
-    const resp = await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action:   "update",
-        category: issue.category,
-        topic:    issue.topic,
-        notes:    notes || issue.notes,
-        status:   status,
-        token:    HubPin.token()
-      })
-    });
-    const reply = await resp.json();
-    if (reply.signIn) { HubPin.expired(); return; }   // sign-in has run out
+    if (notes) await IssueSave.addNote(APPS_SCRIPT_URL, issue, "MA", notes, status);
+    else       await IssueSave.saveEdits(APPS_SCRIPT_URL, issue, { status });
     showMsg("upd-success");
     document.getElementById("upd-issue").value  = "";
     document.getElementById("upd-notes").value  = "";
@@ -706,6 +699,7 @@ async function submitUpdate() {
     setTimeout(loadIssues, 3000);
   } catch(e) {
     showMsg("upd-error");
+    alert(e.message);
   }
 
   btn.disabled = false;

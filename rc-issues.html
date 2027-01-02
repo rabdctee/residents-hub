@@ -279,10 +279,11 @@
 
 <!-- ── TOAST ── -->
 <div class="toast toast-success" id="toast-success">✅ Saved! Reloading to confirm…</div>
-<div class="toast toast-error"   id="toast-error">⚠️ Something went wrong — please try again</div>
+<div class="toast toast-error"   id="toast-error">⚠️ Not saved — please try again</div>
 
 <script src="hub-pin.js"></script>
 <script src="issue-emails.js"></script>
+<script src="issue-save.js"></script>
 <script>
 // ── CONFIGURATION ─────────────────────────────────────────────────────────────
 const SHEET_CSV_URL  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgVlYaBPjGJkfQWiySdwnnr7OKJvhnVmHb3dEqLJ2o7plAgDMbjox_-f47I1LrO3YN8Seiwru5Xmxv/pub?gid=363698576&single=true&output=csv";
@@ -388,7 +389,7 @@ async function loadIssues() {
     const resp = await fetch(SHEET_CSV_URL + "&cachebust=" + Date.now());
     const text = await resp.text();
     issueData = parseCSV(text);
-    applyRecentPriorities();
+    IssueSave.applyRecent(issueData);
     buildDashboard();
     buildAccordion();
     if (window.IssueEmails) IssueEmails.decorate();   // "View original email" buttons
@@ -456,7 +457,7 @@ function buildAccordion() {
     block.dataset.cat = catName;
 
     const rows = issues.map((issue, idx) => {
-      const uid = `issue-${catName.replace(/\s+/g,'-')}-${idx}`;
+      const uid = `issue-${catName.replace(/[^A-Za-z0-9]+/g,'-')}-${idx}`;
       const notePreview = issue.notes || "(no notes yet)";
       return `
         <div class="issue-row" id="${uid}" data-status="${escHtml(issue.status)}" data-priority="${openPriority(issue)}" data-topic="${escHtml(issue.topic).toLowerCase()}" data-issuenum="${escHtml(issue.issueNum).toLowerCase()}" data-cat="${escHtml(issue.category)}" data-top="${escHtml(issue.topic)}">
@@ -493,7 +494,7 @@ function buildAccordion() {
               </div>
             </div>
             <div class="edit-actions">
-              <button class="btn-update" onclick="submitInlineUpdate('${uid}', '${escHtml(issue.category)}', '${escHtml(issue.topic)}')">Save changes</button>
+              <button class="btn-update" onclick="submitInlineUpdate('${uid}')">Save changes</button>
               <button class="btn-discard" onclick="toggleEdit('${uid}')">Discard</button>
             </div>
             <div style="margin-top:12px;padding-top:12px;border-top:2px dashed #c5d8ee;">
@@ -503,7 +504,7 @@ function buildAccordion() {
                 style="width:100%;padding:9px 11px;font-size:0.88em;font-family:inherit;border:1.5px solid #2e7d32;border-radius:6px;resize:vertical;"></textarea>
               <div style="margin-top:8px;">
                 <button class="btn-rc-respond"
-                  onclick="submitRcResponse('${uid}', '${escHtml(issue.category)}', '${escHtml(issue.topic)}')"
+                  onclick="submitRcResponse('${uid}')"
                   style="padding:8px 18px;background:#2e7d32;color:white;border:none;border-radius:6px;font-family:inherit;font-size:0.82em;font-weight:700;cursor:pointer;">
                   💬 Send RC Response
                 </button>
@@ -554,8 +555,9 @@ function toggleEdit(uid) {
 }
 
 // ── SUBMIT INLINE UPDATE ──────────────────────────────────────────────────────
-async function submitInlineUpdate(uid, originalCategory, originalTopic) {
+async function submitInlineUpdate(uid) {
   const row      = document.getElementById(uid);
+  const issue    = issueData.find(i => i.category === row.dataset.cat && i.topic === row.dataset.top);
   const category = row.querySelector(".edit-category").value.trim();
   const status   = row.querySelector(".edit-status").value;
   const btn      = row.querySelector(".btn-update");
@@ -563,8 +565,7 @@ async function submitInlineUpdate(uid, originalCategory, originalTopic) {
   if (!category) { alert("Category cannot be empty."); return; }
 
   // A newly chosen priority is saved too, but it needs a reason (issues being marked done don't need one)
-  const priIssue  = issueData.find(i => i.category === originalCategory && i.topic === originalTopic);
-  const priChoice = status === "Completed" ? "" : chosenPriority(row, priIssue);
+  const priChoice = status === "Completed" ? "" : chosenPriority(row, issue);
   const priReason = row.querySelector(".pri-reason") ? row.querySelector(".pri-reason").value.trim() : "";
   if (priChoice && !priReason) {
     priorityMsg(row, "You have changed the priority to " + priChoice + ". Please type a short reason, then save again.", false);
@@ -575,38 +576,20 @@ async function submitInlineUpdate(uid, originalCategory, originalTopic) {
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Saving…';
 
-  const payload = JSON.stringify({
-    action: "update",
-    originalCategory,
-    originalTopic,
-    category,
-    topic: originalTopic,
-    status,
-    token: HubPin.token()
-  });
-
   try {
-    const reply = await (await fetch(APPS_SCRIPT_URL, { method: "POST", body: payload })).json();
-    if (reply.signIn) { HubPin.expired(); return; }   // sign-in has run out
-
-    // Update local data and refresh the badge/preview in the DOM
-    const issue = issueData.find(i => i.category === originalCategory && i.topic === originalTopic);
-    if (issue) { issue.category = category; issue.status = status; }
-
+    await IssueSave.saveEdits(APPS_SCRIPT_URL, issue, { category, status });
+    row.dataset.cat = issue.category;
     const problem = priChoice ? await savePriority(row, issue, priChoice, priReason) : "";
     if (problem) {
       priorityMsg(row, "⚠️ Your other changes were saved, but not the priority. " + problem, false);
-      btn.disabled = false;
-      btn.innerHTML = "Save changes";
-      return;
+    } else {
+      row.classList.remove("editing");
+      showToast("success");
+      setTimeout(() => loadIssues(), 2000);
     }
-
-    row.classList.remove("editing");
-    showToast("success");
-    // Reload after short delay so CM can see the toast, then confirm changes are live
-    setTimeout(() => loadIssues(), 2000);
   } catch(e) {
     showToast("error");
+    alert(e.message);
   }
 
   btn.disabled = false;
@@ -698,51 +681,27 @@ function applyFilter() {
 }
 
 // ── RC RESPONSE ──────────────────────────────────────────────────────────────
-async function submitRcResponse(uid, originalCategory, originalTopic) {
+async function submitRcResponse(uid) {
   const row      = document.getElementById(uid);
+  const issue    = issueData.find(i => i.category === row.dataset.cat && i.topic === row.dataset.top);
   const textarea = row.querySelector(".rc-response-text");
   const btn      = row.querySelector(".btn-rc-respond");
   const response = textarea.value.trim();
+  const status   = row.querySelector(".edit-status").value;
 
   if (!response) { alert("Please type a response before sending."); return; }
-
-  const now   = new Date();
-  const stamp = now.toLocaleDateString("en-AU", { day:"2-digit", month:"2-digit", year:"numeric" });
-  const prefix = `[RC - ${stamp}] ${response}`;
-
-  const issue = issueData.find(i => i.category === originalCategory && i.topic === originalTopic);
-  const existingNotes = issue ? issue.notes : "";
-  const newNotes = existingNotes ? `${existingNotes}
-
-${prefix}` : prefix;
-
-  const status = row.querySelector(".edit-status").value;
 
   btn.disabled = true;
   btn.textContent = "⏳ Sending…";
 
-  const payload = JSON.stringify({
-    action: "update",
-    originalCategory,
-    originalTopic,
-    category: originalCategory,
-    topic: originalTopic,
-    notes: newNotes,
-    status,
-    token: HubPin.token()
-  });
-
   try {
-    const reply = await (await fetch(APPS_SCRIPT_URL, { method: "POST", body: payload })).json();
-    if (reply.signIn) { HubPin.expired(); return; }   // sign-in has run out
+    await IssueSave.addNote(APPS_SCRIPT_URL, issue, "RC", response, status);
 
     // Record alert for CM
     const alerts = JSON.parse(localStorage.getItem("bdrv_rc_alerts") || "[]");
-    const key = `${originalCategory}||${originalTopic}`;
+    const key = `${issue.category}||${issue.topic}`;
     if (!alerts.includes(key)) alerts.push(key);
     localStorage.setItem("bdrv_rc_alerts", JSON.stringify(alerts));
-
-    if (issue) { issue.notes = newNotes; issue.status = status; }
     textarea.value = "";
 
     // A newly chosen priority is saved too; if no reason was typed, it points to the response
@@ -752,15 +711,14 @@ ${prefix}` : prefix;
     if (problem) {
       row.querySelector(".notes-display").innerHTML = formatNotes(issue.notes);
       priorityMsg(row, "⚠️ Your response was sent, but the priority was not saved. " + problem, false);
-      btn.disabled = false;
-      btn.textContent = "💬 Send RC Response";
-      return;
+    } else {
+      row.classList.remove("editing");
+      showToast("success");
+      setTimeout(() => loadIssues(), 2000);
     }
-    row.classList.remove("editing");
-    showToast("success");
-    setTimeout(() => loadIssues(), 2000);
   } catch(e) {
     showToast("error");
+    alert(e.message);
   }
 
   btn.disabled = false;
@@ -791,7 +749,7 @@ async function savePriority(row, issue, priority, reason) {
     // No priority in the reply means nothing was changed (or the script needs updating)
     if (!reply.priority) return reply.message || "The tracker's script has not been updated for priorities yet.";
 
-    rememberPriority(issue, reply.priority, reply.line);
+    IssueSave.remember(issue, { line: reply.line, priority: reply.priority });
     issue.priority = reply.priority;
     issue.notes    = issue.notes ? issue.notes + "\n\n" + reply.line : reply.line;
     // Refresh just this issue, so anything half-typed elsewhere isn't lost
@@ -828,29 +786,6 @@ async function submitPriority(uid) {
   else say("✅ Saved. Other people will see it within a few minutes.", true);
   btn.disabled = false;
   btn.textContent = "🚩 Change priority";
-}
-
-// Google takes a few minutes to pass changes on to this page. Until it does, remember
-// what was just saved, so a refresh doesn't appear to undo it.
-const PRIORITY_KEY = "bdrv_recent_priorities";
-function recentPriorities() {
-  try {
-    return JSON.parse(sessionStorage.getItem(PRIORITY_KEY) || "[]").filter(r => Date.now() - r.at < 10 * 60 * 1000);
-  } catch(e) { return []; }
-}
-function rememberPriority(issue, priority, line) {
-  try {
-    sessionStorage.setItem(PRIORITY_KEY, JSON.stringify(
-      recentPriorities().concat({ num: issue.issueNum, topic: issue.topic, priority, line, at: Date.now() })));
-  } catch(e) {}
-}
-function applyRecentPriorities() {
-  recentPriorities().forEach(r => {
-    const issue = issueData.find(i => i.issueNum === r.num && i.topic === r.topic);
-    if (!issue || issue.notes.includes(r.line)) return;   // Google has caught up
-    issue.priority = r.priority;
-    issue.notes    = issue.notes ? issue.notes + "\n\n" + r.line : r.line;
-  });
 }
 
 // ── ALERTS ───────────────────────────────────────────────────────────────────

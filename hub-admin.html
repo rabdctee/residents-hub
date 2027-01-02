@@ -1118,6 +1118,7 @@ async function submitNewIssue() {
   try {
     const reply = await (await fetch(ISSUES_SCRIPT_URL, { method: "POST", body: payload })).json();
     if (reply.signIn) { HubPin.expired(); return; }   // sign-in has run out
+    if (reply.result !== "ok") throw new Error(reply.message);   // nothing was added
     // Clear fields
     document.getElementById("ai-category").value = "";
     document.getElementById("ai-category-new").value = "";

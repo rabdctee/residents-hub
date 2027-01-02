@@ -284,10 +284,11 @@
 
 <!-- ── TOAST ── -->
 <div class="toast toast-success" id="toast-success">✅ Saved! Reloading to confirm…</div>
-<div class="toast toast-error"   id="toast-error">⚠️ Something went wrong — please try again</div>
+<div class="toast toast-error"   id="toast-error">⚠️ Not saved — please try again</div>
 
 <script src="hub-pin.js"></script>
 <script src="issue-emails.js"></script>
+<script src="issue-save.js"></script>
 <script>
 // ── CONFIGURATION ─────────────────────────────────────────────────────────────
 const SHEET_CSV_URL  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgVlYaBPjGJkfQWiySdwnnr7OKJvhnVmHb3dEqLJ2o7plAgDMbjox_-f47I1LrO3YN8Seiwru5Xmxv/pub?gid=363698576&single=true&output=csv";
@@ -393,6 +394,7 @@ async function loadIssues() {
     const resp = await fetch(SHEET_CSV_URL + "&cachebust=" + Date.now());
     const text = await resp.text();
     issueData = parseCSV(text);
+    IssueSave.applyRecent(issueData);
     buildDashboard();
     buildAccordion();
     if (window.IssueEmails) IssueEmails.decorate();   // "View original email" buttons
@@ -461,7 +463,7 @@ function buildAccordion() {
     block.dataset.cat = catName;
 
     const rows = issues.map((issue, idx) => {
-      const uid = `issue-${catName.replace(/\s+/g,'-')}-${idx}`;
+      const uid = `issue-${catName.replace(/[^A-Za-z0-9]+/g,'-')}-${idx}`;
       const notePreview = issue.notes || "(no notes yet)";
       const rcDate = lastRcReplyDate(issue.notes);
       return `
@@ -502,7 +504,7 @@ function buildAccordion() {
               </div>
             </div>
             <div class="edit-actions">
-              <button class="btn-update" onclick="submitInlineUpdate('${uid}', '${escHtml(issue.category)}', '${escHtml(issue.topic)}')">Save changes</button>
+              <button class="btn-update" onclick="submitInlineUpdate('${uid}')">Save changes</button>
               <button class="btn-discard" onclick="toggleEdit('${uid}')">Discard</button>
             </div>
             <div style="margin-top:12px;padding-top:12px;border-top:2px dashed var(--charcoal);">
@@ -512,7 +514,7 @@ function buildAccordion() {
                 style="width:100%;padding:9px 11px;font-size:0.88em;font-family:inherit;border:1.5px solid #8fc4e8;border-radius:6px;resize:vertical;"></textarea>
               <div style="margin-top:8px;">
                 <button class="btn-cm-update"
-                  onclick="submitCmUpdate('${uid}', '${escHtml(issue.category)}', '${escHtml(issue.topic)}')"
+                  onclick="submitCmUpdate('${uid}')"
                   style="padding:8px 18px;background:#8fc4e8;color:#263746;border:none;border-radius:6px;font-family:inherit;font-size:0.82em;font-weight:700;cursor:pointer;">
                   📝 Add CM Update
                 </button>
@@ -550,8 +552,9 @@ function toggleEdit(uid) {
 }
 
 // ── SUBMIT INLINE UPDATE ──────────────────────────────────────────────────────
-async function submitInlineUpdate(uid, originalCategory, originalTopic) {
+async function submitInlineUpdate(uid) {
   const row      = document.getElementById(uid);
+  const issue    = issueData.find(i => i.category === row.dataset.cat && i.topic === row.dataset.top);
   const category = row.querySelector(".edit-category").value.trim();
   const status   = row.querySelector(".edit-status").value;
   const notes    = row.querySelector(".edit-notes").value.trim();
@@ -562,85 +565,51 @@ async function submitInlineUpdate(uid, originalCategory, originalTopic) {
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Saving…';
 
-  const payload = JSON.stringify({
-    action: "update",
-    originalCategory,
-    originalTopic,
-    category,
-    topic: originalTopic,
-    notes,
-    status,
-    token: HubPin.token()
-  });
-
   try {
-    const reply = await (await fetch(APPS_SCRIPT_URL, { method: "POST", body: payload })).json();
-    if (reply.signIn) { HubPin.expired(); return; }   // sign-in has run out
-
-    // Update local data and refresh the badge/preview in the DOM
-    const issue = issueData.find(i => i.category === originalCategory && i.topic === originalTopic);
-    if (issue) { issue.category = category; issue.notes = notes; issue.status = status; }
-
-    // Record CM alert for RC to see on next login
-    const cmAlerts = JSON.parse(localStorage.getItem("bdrv_cm_alerts") || "[]");
-    const alertKey = `${originalCategory}||${originalTopic}`;
-    if (!cmAlerts.includes(alertKey)) cmAlerts.push(alertKey);
-    localStorage.setItem("bdrv_cm_alerts", JSON.stringify(cmAlerts));
-
+    // Only what was changed is sent. If the RC added a note meanwhile, the script keeps both.
+    const saved = await IssueSave.saveEdits(APPS_SCRIPT_URL, issue, { category, status, notes });
+    if (saved) recordCmAlert(issue);
     row.classList.remove("editing");
     showToast("success");
-    // Reload after short delay so CM can see the toast, then confirm changes are live
+    // Reload after short delay so CM can see the toast
     setTimeout(() => loadIssues(), 2000);
   } catch(e) {
     showToast("error");
+    alert(e.message);
   }
 
   btn.disabled = false;
   btn.innerHTML = "Save changes";
 }
 
-async function submitCmUpdate(uid, originalCategory, originalTopic) {
+// Record CM alert for RC to see on next login
+function recordCmAlert(issue) {
+  const cmAlerts = JSON.parse(localStorage.getItem("bdrv_cm_alerts") || "[]");
+  const alertKey = `${issue.category}||${issue.topic}`;
+  if (!cmAlerts.includes(alertKey)) cmAlerts.push(alertKey);
+  localStorage.setItem("bdrv_cm_alerts", JSON.stringify(cmAlerts));
+}
+
+async function submitCmUpdate(uid) {
   const row      = document.getElementById(uid);
+  const issue    = issueData.find(i => i.category === row.dataset.cat && i.topic === row.dataset.top);
   const textarea = row.querySelector(".cm-update-text");
   const btn      = row.querySelector(".btn-cm-update");
   const update   = textarea.value.trim();
 
   if (!update) { alert("Please type an update before adding it."); return; }
 
-  const now   = new Date();
-  const stamp = now.toLocaleDateString("en-AU", { day:"2-digit", month:"2-digit", year:"numeric" });
-  const prefix = `[CM - ${stamp}] ${update}`;
-
-  const issue = issueData.find(i => i.category === originalCategory && i.topic === originalTopic);
-  const existingNotes = issue ? issue.notes : "";
-  const newNotes = existingNotes ? `${existingNotes}\n\n${prefix}` : prefix;
-
-  const status = row.querySelector(".edit-status").value;
-
   btn.disabled = true;
   btn.textContent = "⏳ Adding…";
 
-  const payload = JSON.stringify({
-    action: "update",
-    originalCategory,
-    originalTopic,
-    category: originalCategory,
-    topic: originalTopic,
-    notes: newNotes,
-    status,
-    token: HubPin.token()
-  });
-
   try {
-    const reply = await (await fetch(APPS_SCRIPT_URL, { method: "POST", body: payload })).json();
-    if (reply.signIn) { HubPin.expired(); return; }   // sign-in has run out
-
-    if (issue) { issue.notes = newNotes; }
+    await IssueSave.addNote(APPS_SCRIPT_URL, issue, "CM", update, row.querySelector(".edit-status").value);
     textarea.value = "";
     showToast("success");
     setTimeout(() => loadIssues(), 2000);
   } catch(e) {
     showToast("error");
+    alert(e.message);
   }
 
   btn.disabled = false;
