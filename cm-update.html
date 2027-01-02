@@ -287,6 +287,7 @@
 <div class="toast toast-error"   id="toast-error">⚠️ Something went wrong — please try again</div>
 
 <script src="hub-pin.js"></script>
+<script src="issue-emails.js"></script>
 <script>
 // ── CONFIGURATION ─────────────────────────────────────────────────────────────
 const SHEET_CSV_URL  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgVlYaBPjGJkfQWiySdwnnr7OKJvhnVmHb3dEqLJ2o7plAgDMbjox_-f47I1LrO3YN8Seiwru5Xmxv/pub?gid=363698576&single=true&output=csv";
@@ -394,6 +395,7 @@ async function loadIssues() {
     issueData = parseCSV(text);
     buildDashboard();
     buildAccordion();
+    if (window.IssueEmails) IssueEmails.decorate();   // "View original email" buttons
     wireFilterBtns();
     applyFilter();          // keep any search or filter in place after a save reloads the list
     checkRcAlerts();

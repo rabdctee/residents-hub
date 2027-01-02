@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emails to Review – BDRV</title>
+<style>
+  :root { --bg: #263746; --surface: #2E4256; --border: #3F4143; --text: #F6F2E7; --muted: #C4BBA9; --gold: #D4B860; --red: #f09a90; --green: #6fca90;
+    --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 18px; line-height: 1.6; }
+  [hidden] { display: none !important; }
+  .topbar { background: var(--surface); border-bottom: 2px solid var(--border); padding: 10px 16px; }
+  .topbar a, .iss a { color: var(--gold); font-weight: 700; text-decoration: none; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 1.25rem 16px 3rem; }
+  h1 { font-size: 1.7em; color: var(--gold); line-height: 1.25; }
+  h2 { font-size: 1.25em; color: var(--gold); margin: 2rem 0 0.5rem; }
+  .hint { color: var(--muted); font-size: 0.9em; }
+  .head { border-bottom: 3px solid var(--gold); padding-bottom: 0.75rem; margin-bottom: 1rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--gold); border-radius: 8px; padding: 16px 18px; margin: 14px 0; }
+  .subject { font-weight: 700; font-size: 1.1em; overflow-wrap: anywhere; }
+  details { margin: 10px 0; } summary { cursor: pointer; font-weight: 700; color: var(--gold); }
+  .mail { background: #fff; color: #222; border-radius: 6px; padding: 0 14px; margin-top: 8px; max-height: 420px; overflow-y: auto; font-size: 0.95em; }
+  fieldset { border: none; } legend, label.q { display: block; font-weight: 700; font-size: 0.92em; margin: 14px 0 4px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; cursor: pointer; }
+  .opt input { width: 21px; height: 21px; margin-top: 4px; accent-color: var(--gold); flex-shrink: 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  @media (max-width: 600px) { .pair { grid-template-columns: 1fr; } }
+  input[type="text"], textarea, select { width: 100%; padding: 10px 12px; font-family: var(--font); font-size: 0.95em; line-height: 1.5; border: 2px solid var(--border); border-radius: 6px; color: #222; background: #fff; }
+  textarea { min-height: 90px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold); }
+  .share { background: var(--bg); border-radius: 6px; padding: 8px 14px 10px; margin-top: 16px; }
+  .share legend { float: left; width: 100%; margin: 4px 0; }
+  .share .opt { clear: both; }
+  .btn { font-family: var(--font); font-size: 0.95em; font-weight: 700; padding: 11px 22px; border-radius: 8px; border: 2px solid var(--gold); background: var(--gold); color: var(--bg); cursor: pointer; margin-top: 16px; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .btn.plain { background: none; color: var(--gold); padding: 5px 12px; font-size: 0.85em; margin: 0; }
+  .msg { font-weight: 700; margin-top: 10px; } .bad { color: var(--red); } .good { color: var(--green); }
+  .filed { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; border-bottom: 1px solid var(--border); padding: 10px 0; }
+  .filed .what { flex: 1; min-width: 240px; overflow-wrap: anywhere; }
+  .filed .opt { padding: 0; font-size: 0.92em; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="my-workbench.html">&#9664; Back to My Workbench</a></div>
+<div class="wrap">
+  <div class="head">
+    <h1>📧 Emails to Review</h1>
+    <p class="hint">In Gmail, put the label “Add to Tracker” on an email you received or sent. It appears here for you to file. Only you can see this page.</p>
+  </div>
+  <p id="state" role="status">⏳ Checking Gmail for labelled emails…</p>
+  <div id="main" hidden>
+    <h2>Waiting for you <span id="n"></span></h2>
+    <div id="waiting"></div>
+    <h2>Already filed</h2>
+    <p class="hint">Tick or untick a box at any time to change who can read the original email.</p>
+    <div id="filed"></div>
+  </div>
+</div>
+
+<script src="hub-pin.js"></script>
+<script src="issue-emails.js"></script>
+<script>
+// ── The same sheet and script as the Issues Tracker ──
+const SHEET_CSV_URL   = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgVlYaBPjGJkfQWiySdwnnr7OKJvhnVmHb3dEqLJ2o7plAgDMbjox_-f47I1LrO3YN8Seiwru5Xmxv/pub?gid=363698576&single=true&output=csv";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyzLxgp_7yqtX2pnCeCjU5M5gifZJoFB5dNZJL6_TpE9ppzXfnh2hi-GDkC2oJzRHrkTw/exec";
+
+// Words that suggest a category. Add more between the | marks if you like.
+const CATEGORY_WORDS = {
+  "Safety, Security & Emergency": /\b(cctv|camera|securit|intrud|theft|lock|key|fire|smoke|alarm|emergenc|evacuat|ambulance|hazard|trip|fall|unsafe|safety|lighting)/gi,
+  "Village Maintenance": /\b(leak|water|drain|gutter|crack|door|window|roof|paint|plumb|electric|repair|broken|garden|weed|mow|tree|lawn|path|pool|bin|rubbish|pest|noise|bus|air.?con)/gi,
+  "Administration & Finance": /\b(levy|levies|invoice|budget|fee|bill|cost|refund|insurance|contract|lease|financ|account)/gi,
+  "Initiatives": /\b(idea|suggest|proposal|initiative|trial|solar|internet|wi-?fi|caf|broadcast|volunteer)/gi,
+  "Manor": /\b(manor|corridor|hallway|lift|carer|dining room)/gi
+};
+// Addresses that speak for the Residents Committee
+const RC_ADDRESSES = ["rabd.chair@gmail.com", "rabd.ctee@gmail.com", "rabd.sec@gmail.com", "rabd.treas@gmail.com", "rick.vanhaeften@gmail.com", "rickvanhaeften@gmail.com"];
+const WHO = { RC: "the Residents Committee", CM: "the Community Manager", RES: "a resident", OTHER: "someone else" };
+const COMMON = new Set("about after again also because been before being bridgeman community could downs email from have hello here issue items just like manager more need onto other please regards residents residents' should some thank thanks that their there these they this unit village were what when where which will with would your".split(" "));
+
+const $ = id => document.getElementById(id), esc = IssueEmails.esc;
+let issues = [];
+
+function parseCSV(text) {
+  const rows = []; let cur = "", inQ = false, cols = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') { if (inQ && text[i+1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+    else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ""; }
+    else if ((ch === '\n' || (ch === '\r' && text[i+1] === '\n')) && !inQ) { if (ch === '\r') i++; cols.push(cur.trim()); cur = ""; rows.push(cols); cols = []; }
+    else cur += ch;
+  }
+  if (cur || cols.length) { cols.push(cur.trim()); rows.push(cols); }
+  return rows.slice(1).filter(c => c[0] && c[2]).map(c => ({ num: c[0], topic: c[2], open: c[4] !== "Completed" }));
+}
+
+// ── Helpful guesses, all of which can be changed on the form ──
+function address(from) { const m = String(from).match(/<([^>]+)>/); return (m ? m[1] : from).trim().toLowerCase(); }
+function speaker(from) { const a = address(from); return RC_ADDRESSES.includes(a) ? "RC" : a.endsWith("@aveo.com.au") ? "CM" : "RES"; }
+function cleanSubject(s) { return String(s).replace(/^(\s*(re|fw|fwd)\s*:\s*)+/i, "").trim(); }
+function guessCategory(email) {
+  let best = "", top = 0;
+  const text = (email.subject + " ").repeat(3) + email.messages[0].text.slice(0, 1500);
+  Object.entries(CATEGORY_WORDS).forEach(([cat, re]) => { const n = (text.match(re) || []).length; if (n > top) { top = n; best = cat; } });
+  return best;
+}
+function words(s) { return new Set((s.toLowerCase().match(/[a-zé'-]{4,}/g) || []).filter(w => !COMMON.has(w))); }
+function likelyIssues(email, earlier) {
+  const subj = words(cleanSubject(email.subject)), body = words(email.messages[0].text.slice(0, 1500));
+  return issues.map(i => {
+    let n = i.num === earlier ? 100 : 0;
+    words(i.topic).forEach(w => { if (subj.has(w)) n += 3; else if (body.has(w)) n += 1; });
+    return { i, n };
+  }).filter(x => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 4).map(x => x.i);
+}
+// Names, unit numbers, phone numbers or email addresses in words that residents will be able to read
+function privateBits(text, email) {
+  const found = [];
+  (text.match(/\b(unit|villa|apartment|apt)\s*\d+/gi) || []).concat(text.match(/\S+@\S+\.\S+/g) || [], text.match(/\b0[\d ]{8,12}\b/g) || []).forEach(x => found.push(x.trim()));
+  email.messages.forEach(m => {
+    if (speaker(m.from) !== "RES") return;
+    (m.from.replace(/<.*>/, "").match(/[A-Za-z'-]{3,}/g) || []).forEach(n => { if (new RegExp("\\b" + n + "\\b", "i").test(text) && !found.includes(n)) found.push(n); });
+  });
+  return found;
+}
+
+// ── START ──
+async function start() {
+  if (!IssueEmails.ready()) { $("state").textContent = "⚠️ This page isn't connected yet. The Tracker Emails web app address still needs to be pasted into issue-emails.js."; return; }
+  try {
+    const [csv, list] = await Promise.all([
+      fetch(SHEET_CSV_URL + "&cachebust=" + Date.now()).then(r => { if (!r.ok) throw new Error(); return r.text(); }),
+      IssueEmails.call({ action: "list" })
+    ]);
+    if (list.signIn) { HubPin.expired(); return; }
+    if (!list.waiting) { $("state").textContent = "⚠️ " + (list.message || "The emails could not be loaded."); return; }
+    issues = parseCSV(csv);
+    $("state").textContent = list.note ? "⚠️ " + list.note : "";
+    $("state").hidden = !list.note;
+    $("main").hidden = false;
+    $("waiting").innerHTML = "";
+    list.waiting.forEach(addCard);
+    countWaiting();
+    $("filed").innerHTML = list.filed.length ? "" : "<p>None yet.</p>";
+    list.filed.forEach(f => addFiled(f));
+  } catch (e) {
+    $("state").textContent = "⚠️ The emails could not be loaded. Please check your internet connection and refresh the page.";
+  }
+}
+function countWaiting() {
+  const n = $("waiting").querySelectorAll(".card").length;
+  $("n").textContent = "(" + n + ")";
+  if (!n) $("waiting").innerHTML = "<p>Nothing waiting. Newly labelled emails show up when you refresh this page.</p>";
+}
+
+// ── ONE WAITING EMAIL ──
+function addCard(item) {
+  const email = item.email, first = email.messages[0], last = email.messages[email.messages.length - 1];
+  const likely = likelyIssues(email, item.earlierIssue), cat = guessCategory(email), id = item.id;
+  const option = i => `<option value="${esc(i.num)}">${esc(i.num)}: ${esc(i.topic)}</option>`;
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML = `
+    <div class="subject">${esc(email.subject)}</div>
+    <div class="hint">From ${esc(first.from)}, ${esc(first.date)}${email.messages.length > 1 ? ` · ${email.messages.length} emails in this conversation` : ""}</div>
+    <details><summary>Read the email</summary><div class="mail">${IssueEmails.messagesHTML(email)}</div></details>
+    <fieldset><legend>What would you like to do?</legend>
+      <label class="opt"><input type="radio" name="do-${id}" value="new" checked> Create a new issue</label>
+      <label class="opt"><input type="radio" name="do-${id}" value="old"> Add it to an existing issue${likely.length ? " (possible match: " + esc(likely[0].num) + ", " + esc(likely[0].topic) + ")" : ""}</label>
+      <label class="opt"><input type="radio" name="do-${id}" value="no"> Not an issue</label>
+    </fieldset>
+    <div class="f-new">
+      <label class="q">Title</label><input type="text" class="title" maxlength="120" value="${esc(cleanSubject(email.subject))}">
+      <div class="pair">
+        <div><label class="q">Category${cat ? " (suggested)" : ""}</label><select class="cat"><option value="">— Choose —</option>${Object.keys(CATEGORY_WORDS).map(c => `<option${c === cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+        <div><label class="q">Priority</label><select class="pri"><option>Routine</option><option>Important</option><option>Urgent</option></select></div>
+      </div>
+    </div>
+    <div class="f-old" hidden>
+      <label class="q">Which issue?</label><select class="iss-pick"><option value="">— Choose —</option>
+        ${likely.length ? `<optgroup label="Possible matches">${likely.map(option).join("")}</optgroup>` : ""}
+        <optgroup label="Open issues">${issues.filter(i => i.open).map(option).join("")}</optgroup>
+        <optgroup label="Done">${issues.filter(i => !i.open).map(option).join("")}</optgroup></select>
+    </div>
+    <div class="f-both">
+      <label class="q">Raised by</label><select class="who">${Object.entries(WHO).map(([k, v]) => `<option value="${k}">${v[0].toUpperCase() + v.slice(1)}</option>`).join("")}</select>
+      <label class="q">Short summary for the tracker</label><textarea class="sum" placeholder="In your own words. Residents can read this, so please leave out names and unit numbers."></textarea>
+      <fieldset class="share"><legend>🔒 Who else can read the original email?</legend>
+        <label class="opt"><input type="checkbox" class="s-rc"> Share with the RC</label>
+        <label class="opt"><input type="checkbox" class="s-cm"> Share with the CM</label>
+        <p class="hint">Leave both unticked to keep it to yourself.</p>
+      </fieldset>
+    </div>
+    <p class="f-no hint" hidden>The copy of this email will be erased from the Hub. The email itself stays in Gmail.</p>
+    <button class="btn go">➕ Create the issue</button>
+    <div class="msg" role="status"></div>`;
+  const q = s => el.querySelector(s), choice = () => q(`input[name="do-${id}"]:checked`).value;
+  const update = () => {
+    const c = choice();
+    q(".f-new").hidden = c !== "new"; q(".f-old").hidden = c !== "old"; q(".f-both").hidden = c === "no"; q(".f-no").hidden = c !== "no";
+    q(".go").textContent = c === "new" ? "➕ Create the issue" : c === "old" ? "📎 Add to this issue" : "🗑️ Remove from this list";
+    if (!q(".who").dataset.touched) q(".who").value = speaker((c === "old" ? last : first).from);
+  };
+  el.querySelectorAll(`input[type="radio"]`).forEach(r => r.onchange = update);
+  q(".who").onchange = () => { q(".who").dataset.touched = "1"; };
+  if (item.earlierIssue) { q('input[value="old"]').checked = true; }
+  if (likely.length && (item.earlierIssue || likely.length === 1)) q(".iss-pick").value = likely[0].num;
+  update();
+  q(".go").onclick = () => file(item, el, q, choice());
+  $("waiting").appendChild(el);
+}
+
+async function tracker(body) {
+  const r = await (await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify({ ...body, token: HubPin.token() }) })).json();
+  if (r.signIn) HubPin.expired();
+  return r;
+}
+
+async function file(item, el, q, choice) {
+  const say = (t, ok) => { q(".msg").textContent = t; q(".msg").className = "msg " + (ok ? "good" : "bad"); };
+  const email = item.email, btn = q(".go"), old = btn.textContent;
+  const who = q(".who").value, summary = q(".sum").value.replace(/\n\s*\n/g, "\n").trim(), title = q(".title").value.trim();
+  const day = (choice === "old" ? email.messages[email.messages.length - 1] : email.messages[0]).date.slice(0, 10);
+
+  if (choice !== "no" && !item.savedTo) {
+    if (choice === "new" && !title) return say("Please type a title.");
+    if (choice === "new" && !q(".cat").value) return say("Please choose a category.");
+    if (choice === "new" && issues.some(i => i.topic.toLowerCase() === title.toLowerCase())) return say("There is already an issue with that title. Please change the title, or add this email to the existing issue.");
+    if (choice === "old" && !q(".iss-pick").value) return say("Please choose an issue.");
+    if (!summary) return say("Please type a short summary.");
+    const bits = privateBits((choice === "new" ? title + "\n" : "") + summary, email);
+    if (bits.length && !confirm("Residents will be able to read this, and it seems to include: " + bits.join(", ") + ".\n\nPress OK to use it anyway, or Cancel to change it.")) return;
+  }
+
+  btn.disabled = true; btn.textContent = "⏳ Saving…"; say("", true);
+  try {
+    if (choice === "no") {
+      const r = await IssueEmails.call({ action: "discard", id: item.id });
+      if (r.signIn) return HubPin.expired();
+      if (!r.done) throw new Error(r.message);
+      el.remove(); countWaiting(); return;
+    }
+    // Step 1: the tracker. (Remembered, so trying again after a hiccup can't create it twice.)
+    if (!item.savedTo) {
+      if (choice === "new") {
+        const today = new Date().toLocaleDateString("en-AU", { day: "2-digit", month: "2-digit", year: "numeric" });
+        const r = await tracker({ action: "add", category: q(".cat").value, topic: title, status: "Not Started", priority: q(".pri").value,
+          source: q(".cat").value === "Manor" ? "Manor" : "General",
+          notes: `[Added by RC - ${today}] (Raised by email on ${day} by ${WHO[who]}) ${summary}` });
+        if (!r.issueNum) throw new Error(r.message || "The tracker's script needs updating first.");
+        item.savedTo = r.issueNum;
+        issues.push({ num: r.issueNum, topic: title, open: true });
+      } else {
+        const r = await tracker({ action: "addNote", issueNum: q(".iss-pick").value, who: who === "CM" ? "CM" : "RC", date: day,
+          text: `(By email${who === "RC" || who === "CM" ? "" : " from " + WHO[who]}) ${summary}` });
+        if (!r.added) throw new Error(r.message || "The tracker's script needs updating first.");
+        item.savedTo = q(".iss-pick").value;
+      }
+    }
+    // Step 2: attach the original email to it
+    const share = { rc: q(".s-rc").checked, cm: q(".s-cm").checked };
+    const f = await IssueEmails.call({ action: "file", id: item.id, issue: item.savedTo, ...share });
+    if (f.signIn) return HubPin.expired();
+    if (!f.done) throw new Error(f.message);
+    el.remove(); countWaiting();
+    if (!$("filed").querySelector(".filed")) $("filed").innerHTML = "";
+    addFiled({ id: item.id, subject: email.subject, date: email.messages[0].date.slice(0, 10), issue: item.savedTo, ...share }, true);
+    $("state").hidden = false;
+    $("state").textContent = "✅ Saved to " + item.savedTo + ". It will show in the tracker within a few minutes.";
+  } catch (e) {
+    const why = e.message && !/fetch|JSON|network/i.test(e.message) ? e.message : "Please check your internet connection.";
+    say(item.savedTo ? "⚠️ " + item.savedTo + " was saved, but the original email isn't attached yet. Press the button again to finish. " + why : "⚠️ Not saved. " + why);
+    btn.disabled = false; btn.textContent = item.savedTo ? "📎 Finish attaching the email" : old;
+  }
+}
+
+// ── ONE FILED EMAIL ──
+function addFiled(f, top) {
+  const el = document.createElement("div");
+  el.className = "filed";
+  el.innerHTML = `<div class="what"><span class="iss"><a href="progress-tracker.html?issue=${encodeURIComponent(f.issue)}">${esc(f.issue)}</a></span> ${esc(f.subject)} <span class="hint">(${esc(f.date)})</span></div>
+    <button class="btn plain">📧 View</button>
+    <label class="opt"><input type="checkbox" class="rc"${f.rc ? " checked" : ""}> Share with the RC</label>
+    <label class="opt"><input type="checkbox" class="cm"${f.cm ? " checked" : ""}> Share with the CM</label>
+    <span class="hint note" role="status"></span>`;
+  const rc = el.querySelector(".rc"), cm = el.querySelector(".cm"), note = el.querySelector(".note");
+  el.querySelector("button").onclick = e => IssueEmails.view(f.id, e.target);
+  [rc, cm].forEach(box => box.onchange = async () => {
+    rc.disabled = cm.disabled = true; note.textContent = "Saving…";
+    try {
+      const r = await IssueEmails.call({ action: "share", id: f.id, rc: rc.checked, cm: cm.checked });
+      if (r.signIn) return HubPin.expired();
+      if (!r.done) throw new Error();
+      note.textContent = "✅ Saved";
+    } catch (e) { box.checked = !box.checked; note.textContent = "⚠️ Not saved, please try again"; }
+    rc.disabled = cm.disabled = false;
+  });
+  top ? $("filed").prepend(el) : $("filed").appendChild(el);
+}
+
+// ── Sign in with a personal PIN (hub-pin.js), then load the page ──
+HubPin.require({ area: ["rc-chair"], title: "🔒 Emails to Review", subtitle: "For the RC Chair only." }, start);
+</script>
+</body>
+</html>
