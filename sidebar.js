@@ -19,6 +19,10 @@
     var tr = document.createElement('script');
     tr.src = (me && me.src) ? me.src.replace(/sidebar\.js(\?.*)?$/, 'translate-button.js') : 'translate-button.js';
     document.head.appendChild(tr);
+    // Shows or hides the booking links (change yes/no in bookings-switch.js)
+    var bs = document.createElement('script');
+    bs.src = tr.src.replace('translate-button.js', 'bookings-switch.js');
+    document.head.appendChild(bs);
   })();
 
   // ── GOOGLE ANALYTICS ─────────────────────────────────────────
@@ -337,7 +341,7 @@
 
   // ── INJECT CSS ─────────────────────────────────────────────
   var styleEl = document.createElement('style');
-  styleEl.textContent = css;
+  styleEl.textContent = css + '\nhtml:not(.show-bookings) .booking-link{ display:none !important; }';
   document.head.appendChild(styleEl);
 
   // ── DETERMINE CURRENT PAGE ─────────────────────────────────
@@ -395,8 +399,8 @@
       <li><a href="welcome.html"${isActive('welcome.html') ? ' class="sb-active"' : ''}>🌟 Welcome to BDRV</a></li>
       </ul>
 
-      <!-- Bookings -->
-      <ul class="sb-links">
+      <!-- Bookings (shown or hidden by bookings-switch.js) -->
+      <ul class="sb-links booking-link">
       <li><a href="book-mrc.html"${isActive('book-mrc.html') ? ' class="sb-active"' : ''} style="font-weight:700;">📅 Book the MRC</a></li>
       <li><a href="book-gym.html"${isActive('book-gym.html') ? ' class="sb-active"' : ''} style="font-weight:700;">🏋️ Book the Gym</a></li>
       </ul>
