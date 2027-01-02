@@ -241,13 +241,12 @@
   // ── Sign in with a personal PIN (hub-pin.js) ──
   // The same people as Manage Events (SC Convenor, SC Events, Hub administrator); coming
   // from Manage Events, they are already signed in. The sign-in pass goes with each save.
-  // The old shared PIN still works during the changeover.
+  // The old shared PIN was retired after 31 December 2026 (legacyUntil only shows that message).
   HubPin.require({
     area: ["sc-convenor", "sc-events", "admin"],
     title: "🔒 Upload Event Document",
     subtitle: "This page is for the people who manage Social Club events.",
-    legacyPin: "5304",
-    legacyUntil: "2026-11-30"
+    legacyUntil: "2026-12-31"
   }, function () {});
 
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzxnjVJ0PS4vwrIy5uRyLAYITFOX9MMDkzoZOI4ESPS7NCRZmnOfWOQGT6nnouGd68s/exec';

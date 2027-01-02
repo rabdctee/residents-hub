@@ -547,15 +547,13 @@
      Residents Only — sign in with a personal PIN (hub-pin.js).
      Residents use their first name and unit (e.g. "Maggie 42") and their
      own PIN. This runs last, once SCRIPT_URL and loadTalks are set up.
-     The old shared PIN still works during the changeover, with a
-     reminder to set up a personal PIN.
+     The old shared PIN was retired after 31 December 2026.
   ══════════════════════════════════════════════════════ */
   HubPin.require({
     area: RESIDENT_AREAS,
     audience: 'resident',
     title: '🔥 Fireside Talks',
     subtitle: 'For Bridgeman Downs residents. Please sign in with your first name, unit number and your own PIN.',
-    legacyPin: '4035',
     legacyUntil: '2026-12-31'
   }, function () {
     document.getElementById('mainContent').style.display = 'block';

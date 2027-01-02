@@ -147,7 +147,6 @@
 <script>
   // ============ SETUP: fill these in ============
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzaoV8H-1vFSQvTdaxdKs00_YcacN3GN6sL-7kOB6R_7ilCq0LVsOj7aUV-35qXrYzv/exec";   // the Resident Submissions web app (same as in raise-a-concern.html)
-  const CHAIR_SECRET_KEY = "C0ncerns"; // Must match the Apps Script exactly
   // ================================================
 
   const STATUS_OPTIONS = ["New", "Under Review", "Responded", "Listed for RC Meeting", "Resolved"];
@@ -155,7 +154,7 @@
   let activeFilter = "All";
 
   function loadData() {
-    fetch(`${APPS_SCRIPT_URL}?key=${encodeURIComponent(CHAIR_SECRET_KEY)}&token=${encodeURIComponent(HubPin.token())}`)
+    fetch(`${APPS_SCRIPT_URL}?token=${encodeURIComponent(HubPin.token())}`)
       .then(r => r.json())
       .then(rows => {
         if (rows && rows.signIn) { HubPin.expired(); return; }   // sign-in has run out
@@ -379,7 +378,6 @@
 
     const data = new FormData();
     data.append('action', 'updateSubmission');
-    data.append('key', CHAIR_SECRET_KEY);
     data.append('token', HubPin.token());
     data.append('row', rowNum);
     data.append('status', status);
@@ -423,12 +421,11 @@
   }
 
   // ── Sign in with a personal PIN (hub-pin.js), then load the page ──
-  // The old shared PIN still works until legacyUntil, with a reminder to set up a personal PIN.
+  // The old shared PIN was retired after 31 December 2026 (legacyUntil only shows that message).
   HubPin.require({
     area: ["rc-chair", "admin"],
     title: "🔒 Resident Submissions",
     subtitle: "Chair access only.",
-    legacyPin: "1957",
     legacyUntil: "2026-12-31"
   }, function () {
     document.getElementById('app').style.display = 'block';

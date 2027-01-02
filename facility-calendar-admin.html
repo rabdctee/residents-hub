@@ -933,12 +933,11 @@ async function bulkApply() {
 }
 
 // ── Sign in with a personal PIN (hub-pin.js), then load the calendar ──
-// The old shared PIN still works until legacyUntil, with a reminder to set up a personal PIN.
+// The old shared PIN was retired after 31 December 2026 (legacyUntil only shows that message).
 HubPin.require({
   area: "calendar",
   title: "🔒 Village Calendar",
   subtitle: "This tool is for managing the Combined Village Calendar.",
-  legacyPin: "5304",
   legacyUntil: "2026-12-31"
 }, function () {
   loadRows();

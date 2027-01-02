@@ -8,8 +8,7 @@
                                                // (or a list, e.g. ["sc-treasurer","admin"] = any one of these)
        title: "🔒 Village Calendar",
        subtitle: "This tool is for managing the Combined Village Calendar.",
-       legacyPin: "5304",                      // old shared PIN — optional, for the changeover
-       legacyUntil: "2026-12-31",              // last day the old shared PIN works
+       legacyUntil: "2026-12-31",              // optional: shows a note that the old shared PIN stopped after this date
        audience: "resident"                    // optional — residents' wording ("first name and unit")
      }, function (person) {
        // start the page here

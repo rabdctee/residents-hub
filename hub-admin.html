@@ -1309,13 +1309,12 @@ function resetChecks() {
   buildChecklist();
 }
 
-// The old Hub Admin PIN still works until legacyUntil, with a reminder to set up a personal PIN.
+// The old shared PIN was retired after 31 December 2026 (legacyUntil only shows that message).
 HubPin.require({
   area: ["admin"],
   title: "🔒 Hub Admin Dashboard",
   subtitle: "For the Hub administrator.",
-  legacyPin: "1957",
-  legacyUntil: "2026-11-30"
+  legacyUntil: "2026-12-31"
 }, showDashboard);
 </script>
 </body>

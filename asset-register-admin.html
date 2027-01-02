@@ -372,17 +372,16 @@ async function saveAndReload(action, rec, msg){
 }
 
 // ── Sign in with a personal PIN (hub-pin.js), then open the register ──
-// The old shared PIN still works until legacyUntil, with a reminder to set up a personal PIN.
+// The old shared PIN was retired after 31 December 2026 (legacyUntil only shows that message).
 HubPin.require({
   area: ["sc-convenor", "sc-treasurer", "rc-chair", "rc-treasurer", "admin"],
   title: "🔒 Asset Register – Admin",
   subtitle: "For Social Club and Residents Committee use.",
-  legacyPin: "5304",
-  legacyUntil: "2026-11-30"
+  legacyUntil: "2026-12-31"
 }, function () {
   const me = HubPin.current() || {};
   USER = me.name || 'Shared PIN user';
-  PIN  = me.legacy ? '5304' : '';
+  PIN  = '';   // the old shared PIN is no longer used
   $('app').hidden = false;
   loadData();
 });

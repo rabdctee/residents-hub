@@ -859,16 +859,13 @@ function escHtml(s) {
 }
 
 // ── Sign in with a personal PIN (hub-pin.js), then load the page ──
-// The old CM PIN still works until legacyUntil, with a reminder to set up a personal PIN.
+// The old shared PIN was retired after 31 December 2026 (legacyUntil only shows that message).
 HubPin.require({
   area: ["community-manager", "admin"],
   title: "🔒 CM Update",
   subtitle: "For the Community Manager.",
-  legacyPin: "CMUD",
   legacyUntil: "2026-12-31"
 }, loadIssues);
-// The old CM PIN has letters in it, so let the PIN box show a full keyboard
-(function () { var p = document.getElementById("hubpin-pin"); if (p) p.setAttribute("inputmode", "text"); })();
 </script>
 <script>
 (function(){

@@ -1220,15 +1220,14 @@
 <script>
   // ── Sign in with a personal PIN (hub-pin.js) ───────────────
   // Residents sign in with their first name and unit (e.g. "Maggie 42") and their own PIN.
-  // Committee members can use their usual sign-in. The old shared PIN still works
-  // until legacyUntil, with a reminder to set up a personal PIN.
+  // Committee members can use their usual sign-in.
+  // The old shared PIN was retired after 31 December 2026 (legacyUntil only shows that message).
   try { localStorage.removeItem('residentPinOk'); } catch (e) {}   // the old "remember me forever" flag
   HubPin.require({
     area: RESIDENT_AREAS,
     audience: 'resident',
     title: '🔒 Residents Only Area',
     subtitle: 'Documents and information for Bridgeman Downs residents. Please sign in with your first name, unit number and your own PIN.',
-    legacyPin: '4035',
     legacyUntil: '2026-12-31'
   }, function () {});
 
