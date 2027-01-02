@@ -21,7 +21,7 @@
   <header>
     <h1>Bridgeman Downs Retirement Village</h1>
     <p>Residents' Information Hub</p>
-    <p class="page-tagline"><span>📅 Book the MRC</span></p>
+    <p class="page-tagline"><span>🗓️ Book the MRC</span></p>
   </header>
   <div class="page-content">
     <div class="info-box">Book the Melody Ridge Centre for a private function: the main function room, the kitchen, or the outdoor area and BBQ. Choose a day to see what is free, then fill in the short form. You sign in with your own PIN when you book.</div>
@@ -134,7 +134,7 @@ $("form").onsubmit = e => {
   if (hit) return say(`That time isn't free (${Book.busyWord(hit)}, ${Book.niceTime(hit.start)} to ${Book.niceTime(hit.end)}). Please look at the free times above.`);
   if (!$("purpose").value.trim()) return say("Please say what the function is.");
   if ($("phone").value.replace(/\D/g, "").length < 8) return say("Please type your phone number.");
-  Book.signIn("📅 Book the MRC", () => {
+  Book.signIn("🗓️ Book the MRC", () => {
     const me = (HubPin.current() || {}).name || "";
     if (!/\d/.test(me) && !$("unit").value.trim()) { $("unit-box").hidden = false; $("unit").focus(); return say("Please add your unit number."); }
     const date = chosen, what = `${Book.esc(Book.names("mrc", spaces).replace("MRC: ", ""))}<br><b>${Book.niceDate(date)}</b><br>${Book.niceTime(start)} to ${Book.niceTime(end)}`;
