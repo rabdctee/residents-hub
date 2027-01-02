@@ -80,7 +80,7 @@
       <tr><td><code>my-pin.html</code></td><td>Everyone with a PIN</td><td><strong>My PIN</strong>: turn a welcome code into a personal PIN, or change a PIN. Every sign-in box links here.</td></tr>
       <tr><td><code>external-contacts.html</code></td><td>RC, SC, Manor Advisor</td><td><strong>External Contacts</strong>: the outside people the committees deal with. Everyone with an RC or SC role can view; only people ticked “Manage External Contacts” can add or edit.</td></tr>
       <tr><td><code>members-area.html</code>, <code>role-admin.html</code>, <code>sc-admin.html</code></td><td>—</td><td>The old Members Area and role dashboards. They now simply redirect to My Workbench, so old bookmarks still work.</td></tr>
-      <tr><td><code>committee.html</code>, <code>rc-admin.html</code></td><td>—</td><td>The old committee entry page and RC role dashboard. Not linked from anywhere and still on an old shared PIN; candidates for removal (or a redirect like the pages above).</td></tr>
+      <tr><td><code>committee.html</code>, <code>rc-admin.html</code></td><td>—</td><td>Old pages. Since January 2027 they only redirect to My Workbench.</td></tr>
             <tr><td><code>body-corporate.html</code></td><td>Body Corporate</td><td>Personal PIN; roles Chair, Manager and Secretary (ticked in the PIN Manager), in burgundy. The Chair’s area currently has one tile (Text Updates); Manager and Secretary areas are placeholders. Also reached from the Body Corporate tile on My Workbench.</td></tr>
     </tbody>
   </table></div>
@@ -92,7 +92,7 @@
   <p><code>text-updates.html</code> lets anyone ticked “Text Updates” in the PIN Manager (and the Body Corporate Chair) compose a short text message to residents who have opted in, with on-screen preview and confirmation. A message can be up to 160 characters including the sign-off “ - BDRV Res. Cttee”.</p>
   <div class="box tip"><span class="box-title">How it sends</span>Working since October 2026. The page sends the message to the <em>Text Updates</em> Apps Script, which checks the sender’s sign-in, reads the mobile numbers of residents who have opted in from the <em>Residents Contact List for Text Messages</em> Sheet, and sends the texts through the <strong>Mobile Message</strong> text service. The same message can’t go out twice within 10 minutes, and every send is written to the Sheet’s <em>Text Log</em> tab. Mobile Message charges per message. Its API username and password are kept in the script’s <em>Project Settings → Script Properties</em> and in the Hub Secrets Register, never in the website or the GitHub repository. To replace the key, change those Script Properties; the script does not need re-publishing.</div>
 
-  <footer class="hb-foot"><span><a href="issues.html">← Issues</a> · <a href="community.html">Next: Community Content →</a></span><span>Last reviewed: 22 October 2026</span></footer>
+  <footer class="hb-foot"><span><a href="issues.html">← Issues</a> · <a href="community.html">Next: Community Content →</a></span><span>Last reviewed: 2 January 2027</span></footer>
 </main>
 </body>
 </html>
