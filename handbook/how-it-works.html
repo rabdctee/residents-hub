@@ -137,11 +137,11 @@
     <li><strong>My PIN</strong> (<code>my-pin.html</code>) is where a person turns their welcome code into a PIN of their own, or changes it later.</li>
     <li><strong>The sign-in box</strong> comes from <code>hub-pin.js</code>. The page names the roles allowed in; the name and PIN are checked by the <em>PIN Manager</em> Apps Script against the <em>Hub PIN Register</em> Sheet, never in the page. A successful sign-in lasts <strong>two hours</strong> in that browser tab, on every page the person’s roles allow.</li>
     <li><strong>My Workbench</strong> (<code>my-workbench.html</code>) shows each committee member the tiles for the roles ticked for them, built from <code>workbench-tiles.js</code>. It replaced the old Members Area and role dashboards, whose addresses now redirect to it.</li>
-    <li>Most locked pages also send the person’s <strong>sign-in pass</strong> with every save, so the script behind the page can check it with the PIN Manager. The Residents Data (Contact List), Text Updates and External Contacts scripts already refuse anyone without a valid pass. According to <code>hub-pin.js</code>, the older scripts keep accepting requests the old way until the same changeover date (their <code>OPEN_UNTIL</code> line) — <em>to confirm in each script</em>.</li>
+    <li>Most locked pages also send the person’s <strong>sign-in pass</strong> with every save, so the script behind the page can check it with the PIN Manager. The Residents Data (Contact List), Text Updates and External Contacts scripts already refuse anyone without a valid pass. According to <code>hub-pin.js</code>, the older scripts accepted requests the old way until the same changeover date (their <code>OPEN_UNTIL</code> line) — <em>to confirm in each script</em>.</li>
   </ul>
   <div class="box warn">
     <span class="box-title">What is still not fully protected</span>
-    <p><strong>The changeover.</strong> The old shared PINs keep working until <strong>31 December 2026</strong> on every page that offers them (one date in <code>hub-pin.js</code> overrides the dates written in the pages), with a reminder to set up a personal PIN. They are still written in those pages’ code, and the repository is public. When the changeover ends, remove the <code>legacyPin</code> lines.</p>
+    <p><strong>The changeover.</strong> The old shared PINs stopped working after <strong>31 December 2026</strong> on every page (one date in <code>hub-pin.js</code> sets this). They are still written in those pages’ code, and the repository is public, so the next step is to remove the <code>legacyPin</code> lines.</p>
     <p><strong>Old pages.</strong> Every page in use has been on personal PINs since 22 October 2026. Several old pages that are no longer linked (<code>committee.html</code>, <code>rc-admin.html</code>, <code>hub-raise-a-concern.html</code>) still contain a shared PIN; remove them or turn them into redirects.</p>
     <p><strong>Published Sheets.</strong> A page can only be as private as its data. The Residents Only documents and notices, the Social Club transaction list and the Financial Dashboard figures are still read from published Sheets or open script requests that anyone who finds the address can read. See <a href="routines.html#risks">Risks &amp; recommendations</a>.</p>
   </div>
@@ -170,10 +170,11 @@
     <li><strong>March–May 2026:</strong> core building blocks — shared sidebar, Classifieds, RC Notices, surveys, Hub Admin daily checklist, Members Area with RC and SC panels, Action Register, Progress Tracker, CM and Manor issue pages, print/PDF.</li>
     <li><strong>June–August 2026:</strong> Down Memory Lane, Our Story, Fireside Talks, Raise a Concern, Text Updates page, FIFA World Cup Sports Hub, World News, The Roundup, Events/Calendar split, Manor vs Social Club events, Registration and Cost labels.</li>
     <li><strong>September 2026:</strong> navy/gold palette rolled out; Event Photos &amp; Videos and Travel Pics; Treasurer tiles for the SC Treasurer; Village (facility) Calendar run from a Google Sheet; Asset Register; Bridgeman Times rebuilt in the Hub palette; Body Corporate page.</li>
+    <li><strong>January 2027:</strong> issue priorities, the Community Manager’s monthly report, Emails to Review, and one shared script for every issues page.</li>
     <li><strong>October 2026:</strong> Hub-hosted event videos; this handbook; <strong>personal PINs</strong> with the PIN Manager, My PIN and My Workbench (replacing the Members Area and role dashboards); Text Updates connected to Mobile Message; External Contacts; Charities We Support; the Hub Administrator account <code>bdrv.hubadmin@gmail.com</code> and mailbox <code>hubadmin@bdrv.au</code>, with every Sheet and Apps Script moved to that account.</li>
   </ul>
 
-  <footer class="hb-foot"><span><a href="index.html">← Contents</a> · <a href="making-changes.html">Next: Repo, Hosting &amp; Making Changes →</a></span><span>Last reviewed: 25 October 2026</span></footer>
+  <footer class="hb-foot"><span><a href="index.html">← Contents</a> · <a href="making-changes.html">Next: Repo, Hosting &amp; Making Changes →</a></span><span>Last reviewed: 2 January 2027</span></footer>
 </main>
 </body>
 </html>

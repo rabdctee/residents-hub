@@ -22,6 +22,9 @@
     <ol>
       <li><a href="#tracker">The Issues Tracker</a></li>
       <li><a href="#flow">How an issue moves through the system</a></li>
+      <li><a href="#priority">Priorities and the monthly issues report</a></li>
+      <li><a href="#cmreport">The Community Manager’s monthly report</a></li>
+      <li><a href="#emails">Emails to Review</a></li>
       <li><a href="#actions">RC and SC Action Registers</a></li>
       <li><a href="#concern">Raise a Concern</a></li>
     </ol>
@@ -30,35 +33,73 @@
   <h2 id="tracker">1. The Issues Tracker</h2>
   <div class="box"><span class="box-title">In one sentence</span>Every village issue raised with Village Management is one row in the <em>progress-tracker-data</em> Sheet; the Community Manager, Manor Advisor and RC each add their notes through their own page, and residents see progress on the public “What We’re Working On” page.</div>
   <h3>The Sheet</h3>
-  <p><em>progress-tracker-data</em> (owned by bdrv.hubadmin). Columns: A issue number (ISS-01, ISS-02… assigned automatically), B category, C topic, D notes, E status (new issues start “Not Started”), F source, G last updated (Brisbane time, set by the script). The tab is published as a CSV feed and read by all the issue pages.</p>
-  <h3>Two scripts update the same Sheet</h3>
-  <p>The <em>Issues Tracker</em> script and the <em>Progress Tracker Email Notification</em> script both add and update rows. The second also emails rabd.ctee each time and writes a ✅/⚠️/❌ message in cell <strong>J1</strong> of the Sheet describing its last save — the first place to look if an update didn’t stick. Which page uses which script is still to be confirmed (probably the Manor Advisor’s page uses the second).</p>
-  <div class="box warn"><span class="box-title">Issue numbers</span>The Issues Tracker script numbers a new issue one higher than the highest existing number. The email-notification script numbers it by counting rows, so if a row has ever been deleted it can repeat a number already in use. Check new numbers occasionally, and avoid deleting rows — set a status instead.</div>
-  <div class="box warn"><span class="box-title">How the script finds an issue</span>When a note or status is saved, the Issues Tracker script finds the row by its <strong>category and topic together</strong>, not by its ISS number. Keep every issue’s topic distinct within its category; two issues with the same category and topic would be confused, and only the first would be updated.</div>
+  <p><em>progress-tracker-data</em> (owned by bdrv.hubadmin). Columns: A issue number (ISS-01, ISS-02… assigned automatically), B category, C topic, D notes, E status (new issues start “Not Started”), F source, G last updated (Brisbane time, set by the script), H priority (Urgent, Important or Routine; blank means Routine). New columns must only ever be added on the <strong>right</strong>, because the pages read the columns by position. The tab is published as a CSV feed and read by all the issue pages.</p>
+  <h3>One script saves everything</h3>
+  <p>Since January 2027 every issues page uses the <em>Issues Tracker</em> script (<code>yzLxgp_7</code>). It emails rabd.ctee when an issue is added or updated, and writes a ✅/⚠️/❌ message in cell <strong>J1</strong> of the Sheet describing the last save, which is the first place to look if an update didn’t stick. Its project lists other deployments: always update the one whose ID starts <code>AKfycbyzLxgp</code>, and never create a new one.</p>
+  <p>An older script, <em>Progress Tracker Email Notification</em> (<code>zJBsVGUu</code>), did this job for the CM, RC and Hub Admin pages until January 2027. No page uses it now, so its deployment can be archived.</p>
+  <div class="box tip"><span class="box-title">Two people saving at once</span>New notes are added to whatever is in the Sheet at that moment, so nobody’s note is lost. If the Community Manager edits older text in the notes box, notes added by others meanwhile are kept. If somebody else changed that same older text, the save is refused and the page says so.</div>
+  <div class="box warn"><span class="box-title">How the script finds an issue</span>Notes and priorities are saved by <strong>ISS number</strong>. Changes to the status, category or older notes still find the row by its <strong>category and topic together</strong>, so keep every topic distinct within its category. Avoid deleting rows; set a status instead.</div>
   <h3>Pages</h3>
   <div class="tbl-wrap"><table>
     <thead><tr><th>Page</th><th>For</th><th>What it does</th></tr></thead>
     <tbody>
       <tr><td><code>progress-tracker.html</code></td><td>Residents</td><td>“What We’re Working On”: dashboard of counts by status, “Show me” filters, search, issues grouped by resident-friendly categories, and Print / Save PDF. No PIN.</td></tr>
-      <tr><td><code>hub-admin.html</code> → Add New Issue</td><td>Hub administrator</td><td>Adds a new issue row (Issues script <code>zJBsVGUu</code>).</td></tr>
-      <tr><td><code>cm-update.html</code></td><td>Community Manager</td><td>Inline editor for the CM’s notes and status: dashboard cards, progress bars, filter pills, search. Personal PIN (role “Community Manager”).</td></tr>
-      <tr><td><code>ken-update.html</code></td><td>Manor Advisor</td><td>Manor issues in purple: view, and add new issues with a similar-issue check. Own script (<code>yzLxgp_7</code>). Personal PIN (Manor Advisor or RC Chair).</td></tr>
-      <tr><td><code>rc-issues.html</code></td><td>RC / SC / Manor Advisor</td><td>Adds date-stamped responses to an issue. Personal PIN (RC roles).</td></tr>
+      <tr><td><code>hub-admin.html</code> → Add New Issue</td><td>Hub administrator</td><td>Adds a new issue row (script <code>yzLxgp_7</code>), with a starting priority.</td></tr>
+      <tr><td><code>cm-update.html</code></td><td>Community Manager</td><td>Inline editor for the CM’s notes and status: dashboard cards, progress bars, filter pills, search. Shows priorities, and links to the monthly report. Personal PIN (role “Community Manager”).</td></tr>
+      <tr><td><code>ken-update.html</code></td><td>Manor Advisor</td><td>Manor issues in purple: view, add new issues with a similar-issue check, and add dated notes or change the status. Notes appear in the tracker as [RC - date] (Manor Advisor). Personal PIN (Manor Advisor or RC Chair).</td></tr>
+      <tr><td><code>rc-issues.html</code></td><td>RC</td><td>Adds date-stamped responses, changes status and sets priorities. Personal PIN (RC roles).</td></tr>
+      <tr><td><code>issue-save.js</code></td><td>(shared)</td><td>Saves notes and changes safely for the RC, CM and Manor pages, and remembers them for ten minutes while Google’s feed catches up.</td></tr>
+      <tr><td><code>issue-emails.js</code></td><td>(shared)</td><td>The <em>View original email</em> button. Holds the Tracker Emails script’s address.</td></tr>
       <tr><td><code>print-issues.js</code></td><td>(shared)</td><td>Produces the printable report, using the same category grouping as the tracker.</td></tr>
     </tbody>
   </table></div>
 
   <h2 id="flow">2. How an issue moves through the system</h2>
   <ol class="steps">
-    <li>An issue is added (Hub Admin, or the Manor Advisor’s page) and given a number and category.</li>
+    <li>An issue is added (Hub Admin, the Manor Advisor’s page, or Emails to Review) and given a number and category.</li>
     <li>The Community Manager records progress and changes the status in CM Update.</li>
-    <li>The RC (or SC or Manor Advisor) adds responses in RC Issues. Each response is tagged and dated and is <em>added</em> to the Notes cell, so the history builds up; the pages split it into separate, labelled entries for easy reading. Untagged text in older rows is the CM’s own early notes.</li>
+    <li>The RC adds responses in RC Issues, and the Manor Advisor adds notes on the Manor page. Each response is tagged and dated and is <em>added</em> to the Notes cell, so the history builds up; the pages split it into separate, labelled entries for easy reading. Untagged text in older rows is the CM’s own early notes.</li>
     <li>Residents follow it on the public tracker; it can be printed for meetings.</li>
   </ol>
   <div class="box tip"><span class="box-title">Categories and the resident view</span>The public tracker maps the Sheet’s categories to friendlier group names and ignores stray capitals or double spaces, so a typo does not create a duplicate group. If you add a new category, add it to the mapping in both <code>progress-tracker.html</code> and <code>print-issues.js</code> so the screen and the printout match.</div>
   <p>An archive copy of earlier issues was taken on 28 April 2026 (<em>Progress Tracker - Archive 28 April 2026</em>).</p>
 
-  <h2 id="actions">3. RC and SC Action Registers</h2>
+  <h2 id="priority">3. Priorities and the monthly issues report</h2>
+  <p>Since January 2027 each open issue has a priority: <strong>Urgent</strong> (safety, security or an essential service is affected), <strong>Important</strong> (affects many residents, or will get worse if left) or <strong>Routine</strong>. Everything starts as Routine.</p>
+  <ul>
+    <li>Only RC members and the Hub administrator can change a priority, in <code>rc-issues.html</code>. The script checks this, not just the page. The Community Manager sees it but cannot change it.</li>
+    <li>Every change needs a short reason, which is added to the notes with the date. Residents can read the notes.</li>
+    <li>The public tracker page does not show priorities, but they are in the published feed, so they are not secret.</li>
+    <li>A priority change does not alter “Last Updated”, so it can’t make a neglected issue look busy.</li>
+    <li><code>issues-report.html</code> is the RC’s monthly report. It lists Urgent issues first, shows what is waiting for the Community Manager, and marks “Review priority” on other open issues with no update for 60 days. It has no PIN.</li>
+  </ul>
+
+  <h2 id="cmreport">4. The Community Manager’s monthly report</h2>
+  <p><code>cm-monthly-report.html</code> lets the Community Manager report to the RC each month. Urgent and Important issues, her dated tracker updates and the issues finished that month are filled in from the tracker. She adds comments, what is coming up, the referral money balance and its spend-by date, and what she needs from the committee.</p>
+  <ul>
+    <li>She can save a draft, which the RC cannot see. Once she presses Send, RC members and the Manor Advisor can read and print it.</li>
+    <li>A sent report keeps a copy of the issue details as they were, so it never changes unless she corrects it.</li>
+    <li>An email goes to <code>hubadmin@bdrv.au</code> when a report is sent or corrected. To change that, edit <code>REPORT_ALERT_TO</code> in the Issues Tracker script.</li>
+    <li>Reports are kept in a separate private Sheet, <em>BDRV CM Monthly Reports</em>, because the tracker Sheet is published.</li>
+  </ul>
+
+  <h2 id="emails">5. Emails to Review</h2>
+  <div class="box"><span class="box-title">In one sentence</span>The RC Chair puts the Gmail label <strong>Add to Tracker</strong> on an email, then turns it into an issue on a private Hub page and chooses who else may read the original.</div>
+  <ol class="steps">
+    <li>The <em>Tracker Emails</em> script (<code>yHak7e-D</code>) checks Gmail every 15 minutes, and whenever the page is opened. It copies the text of labelled conversations to a private Sheet and changes the label to <strong>In Tracker</strong>.</li>
+    <li>On <code>tracker-emails.html</code> the Chair creates a new issue, adds the email to an existing one, or chooses “Not an issue”, which erases the copied text.</li>
+    <li>“Share with the RC” and “Share with the CM” decide who sees a <em>View original email</em> button on that issue. Both start unticked, and can be changed later.</li>
+    <li>If a reply arrives later, label the conversation again. Only the new emails are copied.</li>
+  </ol>
+  <div class="box warn"><span class="box-title">Privacy</span>
+    <ul>
+      <li>Anyone with the <strong>RC Chair</strong> role in the PIN Manager can read every filed email. When the Chair changes, decide first whether the new Chair should see the old emails.</li>
+      <li>The script and its Sheet, <em>BDRV Tracker Emails (private)</em>, sit in the current Chair’s <strong>personal</strong> Google account, because that is where the Chair’s emails arrive. A new Chair would need to set the script up in their own account (run <code>setUpTrackerEmails</code>, deploy it, and put the new address in <code>issue-emails.js</code>). Never publish or share the Sheet.</li>
+      <li>Titles and summaries go on the public tracker. Leave out names and unit numbers. The page warns about some, but not all.</li>
+    </ul>
+  </div>
+
+  <h2 id="actions">6. RC and SC Action Registers</h2>
   <div class="box"><span class="box-title">In one sentence</span>Committee action items (“who will do what by when”) are kept in the <em>BDRV RC Action Register</em> Sheet — one tab for the RC and one for the SC — managed by a single script (<code>wG6RXWVp</code>) that is told which board to use.</div>
   <ul>
     <li><code>action-register.html</code> — RC actions: add and edit inline, change status, link an action to an issue number (ISS-xx) with type-ahead search. Personal PIN (RC roles and the Manor Advisor). References run A-001, A-002…</li>
@@ -73,7 +114,7 @@
     </ul>
   </div>
 
-  <h2 id="concern">4. Raise a Concern</h2>
+  <h2 id="concern">7. Raise a Concern</h2>
   <ul>
     <li><code>raise-a-concern.html</code> — residents sign in with their first name, unit number and personal PIN, then submit a concern or suggestion privately. The <em>Resident Submissions</em> script (<code>zaoV8H-1</code>) saves it to the <em>ResidentSubmissions</em> tab of the <em>Resident Concerns</em> Sheet with status “New”. Columns: Timestamp, Name, Unit, Contact, Category, Description, Status, Chair Notes, Date Discussed, Linked Issue Ref. The menu shows it as an amber “members-only” link.</li>
     <li><code>chair-submissions.html</code> — intended as the RC Chair’s private page for reading submissions and recording status, notes, date discussed and a linked issue. The script side is ready (it only answers when given the chair key), but the page’s script address was never filled in and no page links to it. Submissions are currently read and annotated in the Sheet itself. Connecting it is a one-line change.</li>
@@ -81,7 +122,7 @@
   </ul>
   <div class="box warn"><span class="box-title">Privacy</span>Concerns can contain personal matters. The <em>Resident Concerns</em> Sheet must never be published to the web, and should be shared only with those who need to read it.</div>
 
-  <footer class="hb-foot"><span><a href="finance.html">← Finance</a> · <a href="documents.html">Next: Documents, Notices &amp; Committee Areas →</a></span><span>Last reviewed: 22 October 2026</span></footer>
+  <footer class="hb-foot"><span><a href="finance.html">← Finance</a> · <a href="documents.html">Next: Documents, Notices &amp; Committee Areas →</a></span><span>Last reviewed: 2 January 2027</span></footer>
 </main>
 </body>
 </html>
