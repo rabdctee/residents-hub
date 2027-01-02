@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V5X3VEVK8R"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-V5X3VEVK8R');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book the MRC | Bridgeman Downs Residents' Information Hub</title>
+  <link rel="stylesheet" href="bookings.css">
+</head>
+<body>
+<script src="sidebar.js"></script>
+
+<div class="container">
+  <header>
+    <h1>Bridgeman Downs Retirement Village</h1>
+    <p>Residents' Information Hub</p>
+    <p class="page-tagline"><span>📅 Book the MRC</span></p>
+  </header>
+  <div class="page-content">
+    <div class="info-box">Book the Melody Ridge Centre for a private function: the main function room, the kitchen, or the outdoor area and BBQ. Choose a day to see what is free, then fill in the short form. You sign in with your own PIN when you book.</div>
+    <div class="bar">
+      <button type="button" class="btn plain small" id="mine-btn">📋 My bookings</button>
+      <button type="button" class="btn plain small" id="print-btn">🖨️ Print this day</button>
+      <a href="book-gym.html">Book the Gym instead →</a>
+    </div>
+
+    <div id="mine-sec" hidden><h2 class="sec">📋 My bookings</h2><div id="mine"></div></div>
+    <h2 class="sec">1. Choose a day</h2>
+    <div class="bar">
+      <button type="button" class="btn plain small" id="prev">◀ Earlier</button>
+      <button type="button" class="btn plain small" id="next">Later ▶</button>
+      <label for="jump">or go to a date:</label> <input type="date" id="jump">
+    </div>
+    <div class="days" id="days"></div>
+    <p class="msg" id="state" role="status"></p>
+    <h2 class="sec">2. See what is free</h2>
+    <div class="day-title" id="day-title"></div>
+    <div id="spaces"></div>
+    <p class="info-box" id="paper" hidden>Online booking has closed for this day. Please write your name on the paper sheet instead.</p>
+    <div id="book-sec">
+      <h2 class="sec">3. Make your booking</h2>
+      <form class="form" id="form" novalidate>
+        <fieldset><legend>What would you like to book?</legend><div id="ticks"></div></fieldset>
+        <div class="two">
+          <div><label class="q" for="start">From</label><select id="start"></select></div>
+          <div><label class="q" for="end">Until</label><select id="end"></select></div>
+        </div>
+        <p class="muted">Please allow time for setting up and cleaning up.</p>
+        <div class="two">
+          <div><label class="q" for="purpose">What is the function?</label><input type="text" id="purpose" maxlength="150" placeholder="e.g. 80th birthday lunch"></div>
+          <div><label class="q" for="guests">About how many people?</label><input type="text" id="guests" maxlength="10" inputmode="numeric"></div>
+          <div><label class="q" for="phone">Your phone number</label><input type="tel" id="phone" maxlength="25" autocomplete="tel"></div>
+          <div><label class="q" for="email">Email (optional, for a confirmation)</label><input type="email" id="email" maxlength="100" autocomplete="email"></div>
+          <div id="unit-box" hidden><label class="q" for="unit">Your unit number</label><input type="text" id="unit" maxlength="10"></div>
+        </div>
+        <p class="muted">Other residents only see “Booked”. Your details are seen only by the people who manage bookings.</p>
+        <div class="bar" style="margin:16px 0 0;"><button type="submit" class="btn" id="go">✅ Book the MRC</button></div>
+        <p class="msg bad" id="form-msg" role="alert"></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="hub-pin.js"></script>
+<script src="resident-areas.js"></script>
+<script src="bookings.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const F = "mrc";
+let res = null, from = Book.today(), chosen = from;
+
+// Loads a week at a time
+async function load() {
+  $("state").hidden = false; $("state").className = "msg"; $("state").textContent = "⏳ Checking what is free…";
+  try {
+    res = await Book.call({ action: "days", facility: F, from, days: 7 });
+    $("state").hidden = true;
+    draw();
+  } catch (e) { $("state").className = "msg bad"; $("state").textContent = "⚠️ " + e.message; }
+}
+function move(n) {
+  const last = Book.addDays(res ? res.today : Book.today(), res ? res.facility.daysAhead : 7);
+  let to = Book.addDays(from, n); if (to < Book.today()) to = Book.today(); if (to > last) return;
+  from = to; chosen = from; load();
+}
+$("prev").onclick = () => move(-7);
+$("next").onclick = () => move(7);
+$("mine-btn").onclick = () => { $("mine-sec").hidden = false; $("mine-sec").scrollIntoView({ behavior: "smooth" }); Book.myBookings(F, $("mine"), load); };
+$("print-btn").onclick = () => { if (res) Book.printSheet(res.facility, [res.days.find(d => d.date === chosen)], {}); };
+function pick(d) { chosen = d; draw(); }
+
+function draw() {
+  const f = res.facility, day = res.days.find(d => d.date === chosen) || res.days[0], last = Book.addDays(res.today, f.daysAhead);
+  chosen = day.date;
+  const nowTime = d => d === res.today ? res.time : "";
+  Book.dayButtons($("days"), res, from, chosen, pick, d => d.paper ? "paper sheet" : !d.busy.length ? "all free" : f.spaces.some(s => Book.freeTimes(f, d, s.id, nowTime(d.date)).length) ? "partly booked" : "full");
+  $("prev").disabled = from <= res.today;
+  $("next").disabled = Book.addDays(from, 7) > last;
+  $("jump").min = res.today; $("jump").max = last; $("jump").value = chosen;
+  $("day-title").textContent = Book.niceDate(chosen);
+  $("spaces").innerHTML = f.spaces.map(s => {
+    const free = Book.freeTimes(f, day, s.id, nowTime(chosen)), busy = day.busy.filter(b => b.spaces.includes(s.id)).sort((a, b) => a.start.localeCompare(b.start));
+    return `<div class="space ${free.length ? "" : "full"}"><b>${Book.esc(s.name)}</b><ul>
+      <li class="${free.length ? "ok" : ""}">${free.length ? "Free: " + free.map(x => Book.niceTime(x[0]) + " to " + Book.niceTime(x[1])).join("; ") : "Nothing free"}</li>
+      ${busy.map(b => `<li class="muted">${Book.esc(Book.busyWord(b))}: ${Book.niceTime(b.start)} to ${Book.niceTime(b.end)}</li>`).join("")}</ul></div>`;
+  }).join("");
+  $("paper").hidden = !day.paper; $("book-sec").hidden = day.paper;
+  if (!$("ticks").innerHTML) {
+    $("ticks").innerHTML = f.spaces.map(s => `<label class="opt"><input type="checkbox" value="${s.id}"> ${Book.esc(s.name)}</label>`).join("");
+    const all = Book.slots(f);
+    $("start").innerHTML = '<option value="">— Choose —</option>' + all.map(t => `<option value="${t}">${Book.niceTime(t)}</option>`).join("");
+    $("end").innerHTML = '<option value="">— Choose —</option>' + all.map(t => Book.hhmm(Book.mins(t) + 30)).map(t => `<option value="${t}">${Book.niceTime(t)}</option>`).join("");
+  }
+  const me = HubPin.current(); $("unit-box").hidden = !me || /\d/.test(me.name || "");
+}
+$("jump").onchange = () => { const d = $("jump").value; if (!d || d < $("jump").min || d > $("jump").max) return; from = chosen = d; load(); };
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const say = t => { $("form-msg").textContent = t ? "⚠️ " + t : ""; };
+  const spaces = [...document.querySelectorAll("#ticks input:checked")].map(x => x.value), start = $("start").value, end = $("end").value, day = res.days.find(d => d.date === chosen);
+  say("");
+  if (!spaces.length) return say("Please tick what you would like to book.");
+  if (!start || !end) return say("Please choose the start and finish times.");
+  if (start >= end) return say("The finish time needs to be after the start time.");
+  const hit = day.busy.find(b => b.start < end && start < b.end && b.spaces.some(s => spaces.includes(s)));
+  if (hit) return say(`That time isn't free (${Book.busyWord(hit)}, ${Book.niceTime(hit.start)} to ${Book.niceTime(hit.end)}). Please look at the free times above.`);
+  if (!$("purpose").value.trim()) return say("Please say what the function is.");
+  if ($("phone").value.replace(/\D/g, "").length < 8) return say("Please type your phone number.");
+  Book.signIn("📅 Book the MRC", () => {
+    const me = (HubPin.current() || {}).name || "";
+    if (!/\d/.test(me) && !$("unit").value.trim()) { $("unit-box").hidden = false; $("unit").focus(); return say("Please add your unit number."); }
+    const date = chosen, what = `${Book.esc(Book.names("mrc", spaces).replace("MRC: ", ""))}<br><b>${Book.niceDate(date)}</b><br>${Book.niceTime(start)} to ${Book.niceTime(end)}`;
+    const p = Book.pop(`<h3>Is this right?</h3><p>${what}</p><p class="muted">${Book.esc($("purpose").value)}. Booking for ${Book.esc(me)}</p>
+      <div class="bar"><button type="button" class="btn" data-yes>✅ Yes, book it</button><button type="button" class="btn plain" data-close>No, change it</button></div><p class="msg bad" role="alert"></p>`);
+    p.q("[data-yes]").onclick = async function () {
+      this.disabled = true; this.textContent = "Booking…";
+      try {
+        const r = await Book.call({ action: "book", facility: F, date, start, end, spaces, purpose: $("purpose").value, guests: $("guests").value, phone: $("phone").value, email: $("email").value, unit: $("unit").value });
+        p.close(); $("form").reset(); await load();
+        Book.pop(`<h3>✅ You're booked</h3><p>${what}</p><p class="muted">${r.emailed ? "We have emailed you a confirmation. " : ""}If your plans change, please cancel under “My bookings”.</p><div class="bar"><button type="button" class="btn" data-close>OK</button></div>`);
+      } catch (e) { this.disabled = false; this.textContent = "✅ Yes, book it"; p.q(".msg").textContent = "⚠️ " + e.message; load(); }
+    };
+  });
+};
+load();
+</script>
+</body>
+</html>

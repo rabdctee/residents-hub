@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Bookings | BDRV</title>
+  <link rel="stylesheet" href="bookings.css">
+</head>
+<body>
+<div class="page-content" style="padding-top:18px;">
+  <a href="my-workbench.html">◀ Back to My Workbench</a>
+  <h1 style="color:var(--hub-gold);margin:10px 0 4px;">🗝️ Manage Bookings</h1>
+  <p class="muted" style="margin-bottom:16px;">See who has booked, add paper bookings, close times, and print the daily sheets.</p>
+  <div class="bar">
+    <label for="fac">Facility:</label>
+    <select id="fac"><option value="mrc">MRC</option><option value="gym">Gym</option></select>
+    <button type="button" class="btn plain small" id="prev">◀ Earlier</button>
+    <input type="date" id="jump" aria-label="Go to a date">
+    <button type="button" class="btn plain small" id="next">Later ▶</button>
+  </div>
+  <div class="days" id="days"></div>
+  <p class="msg" id="state" role="status"></p>
+
+  <h2 class="sec">🖨️ Print daily sheets</h2>
+  <div class="form">
+    <div class="two">
+      <div><label class="q" for="p-from">First day</label><input type="date" id="p-from"></div>
+      <div><label class="q" for="p-days">How many days?</label><select id="p-days"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="7">7 days</option></select></div>
+    </div>
+    <label class="opt"><input type="checkbox" id="p-paper" checked><span><b>Close online booking for these days</b><br><span class="muted">Recommended if people will write on the sheet. Otherwise the same time could be booked on paper and online.</span></span></label>
+    <label class="opt"><input type="checkbox" id="p-names"><span>Show names<br><span class="muted">For office use only. Leave this unticked for a sheet on display.</span></span></label>
+    <div class="bar" style="margin:14px 0 0;"><button type="button" class="btn" id="p-go">🖨️ Print</button></div>
+    <p class="msg" id="p-msg" role="status"></p>
+  </div>
+
+  <h2 class="sec" id="day-title"></h2>
+  <div class="info-box" id="paper" hidden><p>Online booking is closed for this day, as the paper sheet has been printed.</p><button type="button" class="btn small" id="reopen" style="margin-top:8px;">Open online booking again</button></div>
+  <p class="muted">Tap a booking for details or to cancel it. Tap a free time to add a paper booking or close it.</p>
+  <div id="grid"></div>
+
+  <div id="up-sec"><h2 class="sec">📅 MRC functions coming up</h2><div id="up"></div></div>
+</div>
+
+<script src="hub-pin.js"></script>
+<script src="bookings.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let F = "mrc", res = null, from = Book.today(), chosen = from;
+
+async function load() {
+  $("state").className = "msg"; $("state").textContent = "⏳ Loading…";
+  try { res = await Book.call({ action: "days", facility: F, from, days: 7, full: true }); $("state").textContent = ""; draw(); if (F === "mrc") upcoming(); }
+  catch (e) { $("state").className = "msg bad"; $("state").textContent = "⚠️ " + e.message; }
+}
+function pick(d) { chosen = d; draw(); }
+function word(b) { return b.kind === "village" ? b.label : b.kind === "closed" ? "Closed" + (b.label ? ": " + b.label : "") : (b.name || "Booked") + (b.unit ? " (" + b.unit + ")" : "") + (b.type === "Paper" ? " 📝" : ""); }
+
+function draw() {
+  const f = res.facility, day = res.days.find(d => d.date === chosen) || res.days[0];
+  chosen = day.date; $("jump").value = chosen; $("p-from").value = chosen; $("up-sec").hidden = F !== "mrc";
+  Book.dayButtons($("days"), res, from, chosen, pick);
+  $("prev").disabled = from <= res.today;
+  $("day-title").textContent = f.name + ", " + Book.niceDate(chosen);
+  $("paper").hidden = !day.paper;
+  $("grid").innerHTML = `<table class="grid"><thead><tr><th class="t">Time</th>${f.spaces.map(s => `<th>${Book.esc(s.name)}</th>`).join("")}</tr></thead><tbody>${Book.slots(f).map(t =>
+    `<tr><td class="t">${Book.niceTime(t)}</td>${f.spaces.map(s => { const b = Book.at(day, s.id, t);
+      return `<td><button type="button" class="slot ${b ? "taken" : ""}" data-s="${s.id}" data-t="${t}">${b ? Book.esc(word(b)) : "Free"}</button></td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
+  $("grid").querySelectorAll(".slot").forEach(el => el.onclick = () => { const b = Book.at(day, el.dataset.s, el.dataset.t); b ? details(b) : add(el.dataset.s, el.dataset.t); });
+}
+
+function details(b) {
+  const when = `${Book.esc(Book.names(F, b.spaces))}<br><b>${Book.niceDate(chosen)}</b><br>${Book.niceTime(b.start)} to ${Book.niceTime(b.end)}`;
+  const line = (k, v) => v ? `<br>${k}: ${Book.esc(v)}` : "";
+  const p = Book.pop(`<h3>${Book.esc(word(b))}</h3><p>${when}${line("Phone", b.phone)}${line("Email", b.email)}${b.kind === "closed" ? "" : line("Function", b.purpose)}${line("People", b.guests)}${b.madeAt ? `<br><span class="muted">${b.type === "Online" ? "Booked online" : "Entered by " + Book.esc(b.madeBy)}, ${Book.esc(b.madeAt)}</span>` : ""}</p>
+    ${b.kind === "village" ? '<p class="muted">This comes from the Village Calendar. Change it there.</p>' : ""}
+    <div class="bar">${b.id ? `<button type="button" class="btn" data-x>${b.kind === "closed" ? "Open this time again" : "Cancel this booking"}</button>` : ""}<button type="button" class="btn plain" data-close>Close</button></div>`);
+  if (b.id) p.q("[data-x]").onclick = () => { p.close(); Book.cancelBox(b.id, when, after); };
+}
+function after(r) { load(); if (r.tell) Book.pop(`<h3>Cancelled</h3><p>Please let them know: <b>${Book.esc(r.tell)}</b></p><div class="bar"><button type="button" class="btn" data-close>OK</button></div>`); }
+
+function add(space, start) {
+  const f = res.facility, all = Book.slots(f), date = chosen;
+  const p = Book.pop(`<h3>${Book.niceDate(date)}</h3><div class="form" style="border:none;padding:0;">
+    <label class="opt"><input type="radio" name="ty" value="Paper" checked> Add a booking for someone</label><label class="opt"><input type="radio" name="ty" value="Closed"> Close this time (cleaning, repairs…)</label>
+    <fieldset><legend>Where</legend>${f.spaces.map(s => `<label class="opt"><input type="checkbox" class="sp" value="${s.id}"${s.id === space ? " checked" : ""}> ${Book.esc(s.name)}</label>`).join("")}</fieldset>
+    <div class="two"><div><label class="q">From</label><select class="st">${all.map(t => `<option value="${t}"${t === start ? " selected" : ""}>${Book.niceTime(t)}</option>`).join("")}</select></div>
+    <div><label class="q">Until</label><select class="en">${all.map(t => Book.hhmm(Book.mins(t) + 30)).map(t => `<option value="${t}"${t === Book.hhmm(Book.mins(start) + 30) ? " selected" : ""}>${Book.niceTime(t)}</option>`).join("")}</select></div></div>
+    <div class="who"><div class="two"><div><label class="q">Name</label><input type="text" class="nm"></div><div><label class="q">Unit</label><input type="text" class="un"></div></div><label class="q">Phone (optional)</label><input type="tel" class="ph"></div>
+    <label class="q pl">${F === "mrc" ? "Function (optional)" : "Note (optional)"}</label><input type="text" class="pu"></div>
+    <div class="bar"><button type="button" class="btn" data-yes>Save</button><button type="button" class="btn plain" data-close>Go back</button></div><p class="msg bad" role="alert"></p>`);
+  const type = () => p.q('[name="ty"]:checked').value;
+  p.el.querySelectorAll('[name="ty"]').forEach(r => r.onchange = () => { p.q(".who").hidden = type() === "Closed"; p.q(".pl").textContent = type() === "Closed" ? "Reason (residents can see this on printed sheets)" : F === "mrc" ? "Function (optional)" : "Note (optional)"; });
+  p.q("[data-yes]").onclick = async function () {
+    this.disabled = true;
+    try {
+      await Book.call({ action: "book", type: type(), facility: F, date, start: p.q(".st").value, end: p.q(".en").value, spaces: [...p.el.querySelectorAll(".sp:checked")].map(x => x.value), name: p.q(".nm").value, unit: p.q(".un").value, phone: p.q(".ph").value, purpose: p.q(".pu").value });
+      p.close(); load();
+    } catch (e) { this.disabled = false; p.q(".msg").textContent = "⚠️ " + e.message; }
+  };
+}
+
+async function upcoming() {
+  try {
+    const r = await Book.call({ action: "upcoming" }), list = r.bookings.filter(b => b.type !== "Closed");
+    $("up").innerHTML = list.map(b => `<div class="mine-row"><div><b>${Book.niceDate(b.date)}</b>, ${Book.niceTime(b.start)} to ${Book.niceTime(b.end)}<br>${Book.esc(Book.names("mrc", b.spaces).replace("MRC: ", ""))}<br><span class="muted">${Book.esc([b.name, b.unit && "unit " + b.unit, b.phone, b.purpose, b.guests && b.guests + " people"].filter(Boolean).join(" · "))}</span>${b.clash ? `<br><span class="msg bad">⚠️ Clashes with a village activity added since: ${Book.esc(b.clash)}</span>` : ""}</div>
+      <button type="button" class="btn plain small" data-d="${b.date}">Go to this day</button></div>`).join("") || "<p>None booked yet.</p>";
+    $("up").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { from = chosen = b.dataset.d; load(); window.scrollTo(0, 0); });
+  } catch (e) { $("up").innerHTML = `<p class="msg bad">⚠️ ${Book.esc(e.message)}</p>`; }
+}
+
+$("fac").onchange = () => { F = $("fac").value; load(); };
+$("prev").onclick = () => { from = Book.addDays(from, -7); if (from < Book.today()) from = Book.today(); chosen = from; load(); };
+$("next").onclick = () => { from = Book.addDays(from, 7); chosen = from; load(); };
+$("jump").onchange = () => { const d = $("jump").value; if (d && d >= Book.today()) { from = chosen = d; load(); } };
+$("reopen").onclick = async function () { this.disabled = true; try { await Book.call({ action: "paper", facility: F, dates: [chosen], on: false }); await load(); } catch (e) { alert(e.message); } this.disabled = false; };
+$("p-go").onclick = async function () {
+  const start = $("p-from").value, n = +$("p-days").value, msg = $("p-msg");
+  if (!start) return;
+  this.disabled = true; msg.className = "msg"; msg.textContent = "Preparing the sheets…";
+  try {
+    // Close online booking first, then read the bookings, so none can slip in between
+    if ($("p-paper").checked) await Book.call({ action: "paper", facility: F, dates: Array.from({ length: n }, (_, i) => Book.addDays(start, i)), on: true });
+    const r = await Book.call({ action: "days", facility: F, from: start, days: n, full: true });
+    Book.printSheet(r.facility, r.days, { names: $("p-names").checked });
+    msg.textContent = $("p-paper").checked ? "Online booking is now closed for the day or days you printed." : "";
+    load();
+  } catch (e) { msg.className = "msg bad"; msg.textContent = "⚠️ " + e.message; }
+  this.disabled = false;
+};
+HubPin.require({ area: ["admin", "rc-chair", "sc-convenor", "community-manager"], title: "🔒 Manage Bookings", subtitle: "For the people who manage MRC and Gym bookings." }, load);
+</script>
+</body>
+</html>

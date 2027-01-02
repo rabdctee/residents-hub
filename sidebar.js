@@ -395,6 +395,12 @@
       <li><a href="welcome.html"${isActive('welcome.html') ? ' class="sb-active"' : ''}>🌟 Welcome to BDRV</a></li>
       </ul>
 
+      <!-- Bookings -->
+      <ul class="sb-links">
+      <li><a href="book-mrc.html"${isActive('book-mrc.html') ? ' class="sb-active"' : ''} style="font-weight:700;">📅 Book the MRC</a></li>
+      <li><a href="book-gym.html"${isActive('book-gym.html') ? ' class="sb-active"' : ''} style="font-weight:700;">🏋️ Book the Gym</a></li>
+      </ul>
+
       <!-- World News -->
         <div class="sb-acc-header${openWorldNews}" onclick="sbToggle('sba-worldnews')">
           🌏 World News <span class="sb-acc-arrow">▼</span>

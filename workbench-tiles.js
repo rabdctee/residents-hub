@@ -102,6 +102,12 @@ var WORKBENCH_TILES = [
     roles: ["community-manager"],
     links: [["🛠️ CM Update", "cm-update.html"]] },
 
+  // ── Bookings ───────────────────────────────────────────────────────────
+  { section: "events", icon: "🗝️", title: "Manage Bookings (MRC & Gym)",
+    desc: "See who has booked, add paper bookings, close times and print the daily sheets.",
+    roles: ["rc-chair", "sc-convenor", "community-manager"],
+    links: [["🗝️ Manage Bookings", "bookings-admin.html"]] },
+
   // ── Events & Notices ───────────────────────────────────────────────────
   { section: "events", icon: "🎉", title: "What's On — Upcoming Events",
     desc: "See all upcoming events and social club programmes.",

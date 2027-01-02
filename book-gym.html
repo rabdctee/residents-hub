@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V5X3VEVK8R"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-V5X3VEVK8R');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book the Gym | Bridgeman Downs Residents' Information Hub</title>
+  <link rel="stylesheet" href="bookings.css">
+</head>
+<body>
+<script src="sidebar.js"></script>
+
+<div class="container">
+  <header>
+    <h1>Bridgeman Downs Retirement Village</h1>
+    <p>Residents' Information Hub</p>
+    <p class="page-tagline"><span>🏋️ Book the Gym</span></p>
+  </header>
+  <div class="page-content">
+    <div class="info-box">Choose a day, then tap a green <b>Free</b> block to book it. Each block is 30 minutes. You sign in with your own PIN when you book.</div>
+    <div class="bar">
+      <button type="button" class="btn plain small" id="mine-btn">📋 My bookings</button>
+      <button type="button" class="btn plain small" id="print-btn">🖨️ Print this day</button>
+      <a href="book-mrc.html">Book the MRC instead →</a>
+    </div>
+
+    <div id="mine-sec" hidden><h2 class="sec">📋 My bookings</h2><div id="mine"></div></div>
+    <h2 class="sec">1. Choose a day</h2>
+    <div class="bar">
+      <button type="button" class="btn plain small" id="prev">◀ Earlier</button>
+      <button type="button" class="btn plain small" id="next">Later ▶</button>
+      
+    </div>
+    <div class="days" id="days"></div>
+    <p class="msg" id="state" role="status"></p>
+    <h2 class="sec">2. Choose a free block</h2>
+    <div class="day-title" id="day-title"></div>
+    <p class="info-box" id="paper" hidden>Online booking has closed for this day. Please write your name on the paper sheet at the gym.</p>
+    <div id="grid"></div>
+  </div>
+</div>
+
+<script src="hub-pin.js"></script>
+<script src="resident-areas.js"></script>
+<script src="bookings.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const F = "gym";
+let res = null, from = Book.today(), chosen = from;
+
+// Loads a week at a time
+async function load() {
+  $("state").hidden = false; $("state").className = "msg"; $("state").textContent = "⏳ Checking what is free…";
+  try {
+    res = await Book.call({ action: "days", facility: F, from, days: 7 });
+    $("state").hidden = true;
+    draw();
+  } catch (e) { $("state").className = "msg bad"; $("state").textContent = "⚠️ " + e.message; }
+}
+function move(n) {
+  const last = Book.addDays(res ? res.today : Book.today(), res ? res.facility.daysAhead : 7);
+  let to = Book.addDays(from, n); if (to < Book.today()) to = Book.today(); if (to > last) return;
+  from = to; chosen = from; load();
+}
+$("prev").onclick = () => move(-7);
+$("next").onclick = () => move(7);
+$("mine-btn").onclick = () => { $("mine-sec").hidden = false; $("mine-sec").scrollIntoView({ behavior: "smooth" }); Book.myBookings(F, $("mine"), load); };
+$("print-btn").onclick = () => { if (res) Book.printSheet(res.facility, [res.days.find(d => d.date === chosen)], {}); };
+function pick(d) { chosen = d; draw(); }
+
+function draw() {
+  const f = res.facility, day = res.days.find(d => d.date === chosen) || res.days[0];
+  chosen = day.date;
+  const isToday = chosen === res.today;
+  const left = d => f.spaces.reduce((n, s) => n + Book.slots(f).filter(t => !Book.at(d, s.id, t) && !(d.date === res.today && Book.hhmm(Book.mins(t) + 30) <= res.time)).length, 0);
+  Book.dayButtons($("days"), res, from, chosen, pick, d => d.paper ? "paper sheet" : left(d) + " free");
+  $("prev").disabled = from <= res.today;
+  $("next").disabled = Book.addDays(from, 7) > Book.addDays(res.today, f.daysAhead);
+  $("day-title").textContent = Book.niceDate(chosen);
+  $("paper").hidden = !day.paper;
+  let part = "";
+  $("grid").innerHTML = `<table class="grid"><thead><tr><th class="t">Time</th>${f.spaces.map(s => `<th>${Book.esc(s.name)}</th>`).join("")}</tr></thead><tbody>${
+    Book.slots(f).filter(t => !isToday || Book.hhmm(Book.mins(t) + 30) > res.time).map(t => {
+      const p = t < "12:00" ? "Morning" : t < "17:00" ? "Afternoon" : "Evening";
+      const head = p === part ? "" : `<tr class="part"><td colspan="${f.spaces.length + 1}">${p}</td></tr>`; part = p;
+      return head + `<tr><td class="t">${Book.niceTime(t)}</td>${f.spaces.map(s => {
+        const b = Book.at(day, s.id, t);
+        if (b) return `<td><div class="slot ${b.mine ? "mine" : "taken"}">${Book.esc(Book.busyWord(b))}</div></td>`;
+        return day.paper ? `<td><div class="slot taken">Paper sheet</div></td>`
+          : `<td><button type="button" class="slot" data-s="${s.id}" data-t="${t}" aria-label="Book ${Book.esc(s.name)} at ${Book.niceTime(t)}">Free</button></td>`;
+      }).join("")}</tr>`;
+    }).join("")}</tbody></table>`;
+  $("grid").querySelectorAll("button.slot").forEach(b => b.onclick = () => Book.signIn("🏋️ Book the Gym", () => ask(b.dataset.s, b.dataset.t)));
+}
+
+function ask(space, start) {
+  const s = res.facility.spaces.find(x => x.id === space), end = Book.hhmm(Book.mins(start) + 30), me = (HubPin.current() || {}).name || "", date = chosen;
+  const p = Book.pop(`<h3>Book the ${Book.esc(s.name.toLowerCase())}?</h3><p><b>${Book.niceDate(date)}</b><br>${Book.niceTime(start)} to ${Book.niceTime(end)}</p><p class="muted">Booking for ${Book.esc(me)}</p>
+    <div class="bar"><button type="button" class="btn" data-yes>✅ Book it</button><button type="button" class="btn plain" data-close>No, go back</button></div><p class="msg bad" role="alert"></p>`);
+  p.q("[data-yes]").onclick = async function () {
+    this.disabled = true; this.textContent = "Booking…";
+    try {
+      await Book.call({ action: "book", facility: F, date, start, end, spaces: [space] });
+      p.close(); await load();
+      Book.pop(`<h3>✅ You're booked</h3><p>${Book.esc(s.name)}<br><b>${Book.niceDate(date)}</b><br>${Book.niceTime(start)} to ${Book.niceTime(end)}</p><p class="muted">If your plans change, please cancel under “My bookings” so someone else can use it.</p><div class="bar"><button type="button" class="btn" data-close>OK</button></div>`);
+    } catch (e) { this.disabled = false; this.textContent = "✅ Book it"; p.q(".msg").textContent = "⚠️ " + e.message; load(); }
+  };
+}
+load();
+</script>
+</body>
+</html>
